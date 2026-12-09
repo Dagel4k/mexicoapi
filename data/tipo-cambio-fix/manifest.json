@@ -2,10 +2,10 @@
   "dataset": "tipo-cambio.fix",
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "fetched_at": "2026-12-08T06:16:10.467Z",
+  "fetched_at": "2026-12-09T03:56:19.404Z",
   "data_file": "fix.json",
-  "data_sha256": "02c774a0911cc1edeba1b2cc9d871e9ca59b39a18912dcac9e17ee2d264ac87f",
-  "records": 1744,
+  "data_sha256": "7340e641a5190d6aec351e01f8f0c0129809101f9967b94ae4344faeb4828827",
+  "records": 1745,
   "sources": [
     {
       "name": "Diario Oficial de la Federación (SIDOF): tipo de cambio para solventar obligaciones denominadas en moneda extranjera (FIX)",
@@ -48,7 +48,7 @@
         {
           "file": "raw/sidof-158-2026.json",
           "url": "https://sidof.segob.gob.mx/dof/sidof/indicadores/158/01-01-2026/31-12-2026",
-          "sha256": "bc6737a515b64c01fe74d24f8a43f120ae1592cef0814dcfdf072f0f3799f6e0"
+          "sha256": "b164b38f9a80e7829f2591e38fbe87a86442d7dd143342d8f8fd33132b886972"
         }
       ]
     }
