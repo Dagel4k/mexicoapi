@@ -1,11 +1,11 @@
 {
   "dataset": "udis",
   "schema_version": 1,
-  "as_of": "2026-11-25",
-  "fetched_at": "2026-11-26T02:51:29.913Z",
+  "as_of": "2026-12-11",
+  "fetched_at": "2026-12-11T10:15:01.418Z",
   "data_file": "udis.json",
-  "data_sha256": "2f62ebd3080835eb1983324e09e622bb588fc5651729b3a956f622dacf3571a5",
-  "records": 2536,
+  "data_sha256": "d91629d465d1b18735bc5a4c7202fcf75a0ede5503a6544b6b42e672a5a1ad69",
+  "records": 2551,
   "sources": [
     {
       "name": "Diario Oficial de la Federación (SIDOF): valor de la unidad de inversión (UDIS)",
@@ -48,7 +48,7 @@
         {
           "file": "raw/sidof-159-2026.json",
           "url": "https://sidof.segob.gob.mx/dof/sidof/indicadores/159/01-01-2026/31-12-2026",
-          "sha256": "b0505abdef5389726e2435ac0a380d553e96113db79dfcbda83a5e9917a6d5c0"
+          "sha256": "bf0f6a821cd75003eaf56b09d24c3485c2fe229828447843a57e8e601708d6b9"
         }
       ]
     }
