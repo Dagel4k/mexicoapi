@@ -1,10 +1,10 @@
 {
   "dataset": "bancos",
   "schema_version": 1,
-  "as_of": "2026-10-17",
-  "fetched_at": "2026-10-18T02:51:10.906Z",
+  "as_of": "2026-12-12",
+  "fetched_at": "2026-12-12T06:45:54.176Z",
   "data_file": "bancos.json",
-  "data_sha256": "7c7e54a5e189179fbc56642971cde180b17e73670e519e15b9a232d803cd99bc",
+  "data_sha256": "1f1c49eee2bbc805dd376282df2e25abd6bb936dfa54bf54bbd532c17204b836",
   "records": 150,
   "sources": [
     {
@@ -17,8 +17,8 @@
       "raw": [
         {
           "file": "raw/cep-instituciones.json",
-          "url": "https://www.banxico.org.mx/cep/instituciones.do?fecha=17-10-2026",
-          "sha256": "936892109c42c46c17e78580fee1509d6313e04756530907fdc4a9b9ee589b3f"
+          "url": "https://www.banxico.org.mx/cep/instituciones.do?fecha=12-12-2026",
+          "sha256": "20538081000452d134bf28b7e384106b2b5aa97845d42a2d0aae724d1a1e2684"
         },
         {
           "file": "raw/cep-historico.json",
