@@ -2706,7 +2706,7 @@
   {
     "codigo": "703",
     "codigo_spei": "90703",
-    "nombre_corto": "TESORED",
+    "nombre_corto": "COBRE",
     "razon_social": "Cobre Technology, S.A. de C.V.",
     "sector": "TRANSMISORES DE DINERO",
     "tipo": "otra_entidad",
@@ -2718,6 +2718,12 @@
         "codigo_spei": "90703",
         "nombre_corto": "TESORED",
         "desde": "2022-12-01",
+        "hasta": "2026-12-12"
+      },
+      {
+        "codigo_spei": "90703",
+        "nombre_corto": "COBRE",
+        "desde": "2026-12-12",
         "hasta": null
       }
     ]
