@@ -1,4 +1,4 @@
-import { esFechaIsoValida } from "@mexicoapi/core";
+import { esFechaIsoValida, hoyEnMexico } from "@mexicoapi/core";
 import { metaInterna } from "../cargas.js";
 import { nombreDeError } from "../registro.js";
 import { CACHE_STATUS, respuestaJson } from "../respuestas.js";
@@ -64,13 +64,34 @@ async function leerCorrida(
   return corrida;
 }
 
+const MS_POR_DIA = 24 * MS_POR_HORA;
+
+/**
+ * Días que puede llevar de atraso el último dato de una serie, según cómo publica su fuente. El
+ * FIX sale cada día hábil y el hueco normal más largo (jueves y viernes santos con su fin de
+ * semana) no llega a 7. Las UDIS se publican por adelantado: solo se da un día para cargarlas.
+ */
+const ATRASO_MAXIMO: ReadonlyMap<string, number> = new Map([
+  ["tipo-cambio.fix", 7],
+  ["udis", 1],
+]);
+
+/** Si el último dato de la serie ya es viejo hoy (Ciudad de México), aunque el bot siga corriendo. */
+function datoViejo(dataset: string, hasta: string | undefined, ahora: number): boolean {
+  const maximo = ATRASO_MAXIMO.get(dataset);
+  if (maximo === undefined || hasta === undefined) return false;
+  const hoy = Date.parse(hoyEnMexico(new Date(ahora)));
+  return hoy - Date.parse(hasta) > maximo * MS_POR_DIA;
+}
+
 function estadoDe(
   corrida: EstadoCorrida | null,
   frescuraHoras: number,
+  viejo: boolean,
   ahora: number,
 ): "ok" | "stale" | "unknown" {
   if (corrida === null) return "unknown";
-  if (corrida.last_success === null) return "stale";
+  if (corrida.last_success === null || viejo) return "stale";
   return ahora - Date.parse(corrida.last_success) > frescuraHoras * MS_POR_HORA ? "stale" : "ok";
 }
 
@@ -96,7 +117,12 @@ export async function status(c: Contexto): Promise<Response> {
         ...(d.cobertura === undefined
           ? {}
           : { cobertura: { desde: d.cobertura.desde, hasta: d.cobertura.hasta } }),
-        status: estadoDe(corrida, d.frescura_horas, ahora),
+        status: estadoDe(
+          corrida,
+          d.frescura_horas,
+          datoViejo(id, d.cobertura?.hasta, ahora),
+          ahora,
+        ),
         last_attempt: corrida?.last_attempt ?? null,
         last_success: corrida?.last_success ?? null,
         frescura_horas: d.frescura_horas,

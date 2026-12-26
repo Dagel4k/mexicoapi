@@ -120,7 +120,7 @@ describe("página de estado", () => {
     const intro = html.match(/<p class="intro">([\s\S]*?)<\/p>/)?.[1] ?? "";
     expect(intro).not.toMatch(/tabla/i);
     expect(intro).toContain(
-      'Para cada uno, <a href="/v1/status"><code>/v1/status</code></a> dice cuándo terminó bien su última revisión y si eso fue dentro de su plazo.',
+      'Para cada uno, <a href="/v1/status"><code>/v1/status</code></a> dice cuándo terminó bien su última revisión, si eso fue dentro de su plazo y, en las series, si el último dato ya es viejo.',
     );
   });
 

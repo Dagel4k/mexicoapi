@@ -23,7 +23,7 @@ ${navegacion(ruta)}
 </header>
 <main id="contenido" class="marco">
 <h1>Estado de los datos</h1>
-<p class="intro">Un bot revisa la fuente oficial de cada dataset automático y actualiza los datos cuando cambian. Para cada uno, <a href="/v1/status"><code>/v1/status</code></a> dice cuándo terminó bien su última revisión y si eso fue dentro de su plazo. Las horas son de la Ciudad de México.</p>
+<p class="intro">Un bot revisa la fuente oficial de cada dataset automático y actualiza los datos cuando cambian. Para cada uno, <a href="/v1/status"><code>/v1/status</code></a> dice cuándo terminó bien su última revisión, si eso fue dentro de su plazo y, en las series, si el último dato ya es viejo. Las horas son de la Ciudad de México.</p>
 <noscript><p class="aviso">La tabla se llena con JavaScript. Sin él, el mismo estado está en <a href="/v1/status">/v1/status</a>, en JSON.</p></noscript>
 <div class="acciones">
 <button type="button" id="actualizar-estado" hidden>Actualizar</button>
@@ -42,9 +42,9 @@ ${navegacion(ruta)}
 <h2 id="titulo-significado">Qué significa cada estado</h2>
 <dl>
 <dt>Al día</dt>
-<dd>La última revisión correcta fue dentro del plazo del dataset.</dd>
+<dd>La última revisión correcta fue dentro del plazo del dataset y, en las series, el último dato es reciente.</dd>
 <dt>Desactualizado</dt>
-<dd>Pasó más del plazo sin una revisión correcta, o el bot ya corrió y ninguna revisión ha terminado bien. Los datos se siguen sirviendo, con la fecha de la columna «Datos al».</dd>
+<dd>Pasó más del plazo sin una revisión correcta, el bot ya corrió y ninguna revisión ha terminado bien, o el último dato de una serie es viejo aunque el bot siga revisando: más de 7 días en el FIX o más de uno en las UDIS. Los datos se siguen sirviendo, con la fecha de la columna «Datos al».</dd>
 <dt>Sin registro</dt>
 <dd>El bot todavía no reporta ninguna corrida de este dataset, como pasa en un despliegue nuevo o en una copia local, o su registro no se pudo leer. Los datos se sirven igual, solo falta con qué medir su frescura.</dd>
 </dl>
