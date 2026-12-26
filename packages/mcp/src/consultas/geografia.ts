@@ -164,10 +164,7 @@ const OTROS_NOMBRES: Readonly<Record<string, string>> = {
 const MEXICO = "mexico";
 
 type Resolucion =
-  | { estado: Estado }
-  | { varios: readonly Estado[] }
-  | { mexico: true }
-  | { ninguno: true };
+  { estado: Estado } | { varios: readonly Estado[] } | { mexico: true } | { ninguno: true };
 
 /**
  * El estado de un nombre (sin mayúsculas, acentos ni signos): uno de OTROS_NOMBRES; el de nombre

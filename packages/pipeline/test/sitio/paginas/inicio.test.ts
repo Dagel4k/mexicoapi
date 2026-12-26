@@ -2,7 +2,7 @@ import { access } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { validarClabe, validarRfc } from "@mexicoapi/core";
 import { URL_API } from "@mexicoapi/core/problemas";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { PUBLICADO_EN_NPM } from "../../../src/sitio/comun.js";
 import { VERIFICACION_BING, VERIFICACION_GOOGLE } from "../../../src/sitio/indexacion.js";

@@ -21,9 +21,7 @@ export interface CoberturaSerie {
  * `no_disponible` puede cambiar: todavía no se carga lo necesario para responder con certeza.
  */
 export type Consulta<T> =
-  | { tipo: "encontrado"; registro: T }
-  | { tipo: "sin_dato" }
-  | { tipo: "no_disponible" };
+  { tipo: "encontrado"; registro: T } | { tipo: "sin_dato" } | { tipo: "no_disponible" };
 
 // Texto vigente según el CFF con última reforma publicada DOF 09-04-2026.
 export const FUENTE_CFF_20: Fuente = Object.freeze({

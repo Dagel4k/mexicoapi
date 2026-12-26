@@ -75,9 +75,7 @@ function fuenteDeMeta(meta: { sources?: unknown } | undefined): string[] {
 
 /** Cómo se pidió el FIX: el publicado un día, el de una operación o el más reciente. */
 export type ConsultaFix =
-  | { publicado: string }
-  | { operacion: string }
-  | { ultimo: true; origen: "api" | "paquete" };
+  { publicado: string } | { operacion: string } | { ultimo: true; origen: "api" | "paquete" };
 
 export function fixTexto(
   r: {

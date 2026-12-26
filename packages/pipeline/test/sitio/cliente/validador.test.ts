@@ -2,7 +2,7 @@
 // y debe dar lo mismo que `validarClabe` del núcleo con ese catálogo.
 import { readFileSync } from "node:fs";
 import { type BancoClabe, validarClabe } from "@mexicoapi/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   catalogoDeBancos,

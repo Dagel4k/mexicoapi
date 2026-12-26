@@ -26,8 +26,7 @@ export interface DocumentoCurado<T> {
 }
 
 export type LecturaCurado<T> =
-  | { documento: DocumentoCurado<T>; problemas: [] }
-  | { documento: null; problemas: string[] };
+  { documento: DocumentoCurado<T>; problemas: [] } | { documento: null; problemas: string[] };
 
 // YAML 1.2 con el esquema core: las fechas sin comillas quedan como texto, los números como
 // número (y el esquema los rechaza donde se espera un monto). Sin merge keys, sin etiquetas de

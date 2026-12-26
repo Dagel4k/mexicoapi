@@ -91,8 +91,7 @@ export function umaVigente(umas: readonly Uma[], fecha: FechaISO): ConsultaUma {
 }
 
 export type ConsultaAnio =
-  | { tipo: "encontrado" }
-  | { tipo: "sin_dato" | "no_disponible"; detalle: string };
+  { tipo: "encontrado" } | { tipo: "sin_dato" | "no_disponible"; detalle: string };
 
 /**
  * Si una constante por año (la UMA, el salario mínimo, una tarifa de ISR) tiene el año `anio`
