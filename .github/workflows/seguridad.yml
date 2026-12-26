@@ -85,3 +85,37 @@ jobs:
         with:
           sarif_file: scorecard.sarif
           category: scorecard
+
+  # Una vulnerabilidad nueva pone en rojo main, no un PR: sin un issue, nadie la ve. Uno abierto a la
+  # vez; se cierra solo cuando osv-scanner vuelve a pasar.
+  avisar:
+    name: avisar
+    needs: osv-scanner
+    if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (needs.osv-scanner.result == 'failure' || needs.osv-scanner.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Abrir o cerrar el issue de vulnerabilidades
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULTADO: ${{ needs.osv-scanner.result }}
+          CORRIDA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          titulo="Dependencias con vulnerabilidades conocidas"
+          numero="$(gh issue list --state open --limit 200 --json number,title \
+            | jq -r --arg t "${titulo}" '[.[] | select(.title == $t)][0].number // empty')"
+          if [ "${RESULTADO}" = "failure" ]; then
+            if [ -n "${numero}" ]; then
+              echo "Ya hay un issue abierto (#${numero})."
+              exit 0
+            fi
+            gh issue create --title "${titulo}" --body "osv-scanner falló en main. Lo más común es una vulnerabilidad nueva en \`pnpm-lock.yaml\`: la lista está en la corrida y en Security, Code scanning.
+
+          Corrida: ${CORRIDA}"
+          elif [ -n "${numero}" ]; then
+            gh issue close "${numero}" --comment "osv-scanner volvió a pasar en main. Corrida: ${CORRIDA}"
+          fi
