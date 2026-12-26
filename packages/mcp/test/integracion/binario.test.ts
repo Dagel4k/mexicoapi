@@ -202,10 +202,11 @@ describe("herramientas en el binario compilado", () => {
     // La publicación más reciente del paquete puede no ser la última: lo advierte una vez. Cambio:
     // es el aviso del núcleo que también da el cliente (antes nombraba MEXICOAPI_SIN_RED=1).
     const ultimo = await s.llamar("tipo_de_cambio_fix", {});
-    expect(ultimo.structuredContent).toMatchObject({
-      origen: "paquete",
-      advertencias: [expect.stringContaining("pueden faltar publicaciones recientes")],
-    });
+    expect(ultimo.structuredContent).toMatchObject({ origen: "paquete" });
+    // El de antigüedad de la serie sale o no según el día de la prueba; ningún otro.
+    const advertidas = ultimo.structuredContent?.advertencias as string[];
+    const avisos = advertidas.filter((a) => !/^Los datos de .* del paquete/.test(a));
+    expect(avisos).toEqual([expect.stringContaining("pueden faltar publicaciones recientes")]);
     const inhabil = await s.llamar("sumar_dias_habiles", {
       autoridad: "sat",
       tipo_plazo: "general",
