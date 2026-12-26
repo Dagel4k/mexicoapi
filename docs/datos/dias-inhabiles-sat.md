@@ -51,16 +51,16 @@ El YAML declara solo la cobertura de `vacaciones`, porque un periodo de vacacion
 
 Para un plazo general cuentan los dos tipos, así que el calendario está completo donde se cruzan ambas coberturas. Para un plazo de declaraciones y pagos las vacaciones no cuentan y basta la de `descanso`. Fuera de la cobertura no se puede saber si un día es inhábil.
 
-Hoy `vacaciones` va del 2026-01-01 al 2026-11-30, porque el segundo periodo de vacaciones de 2026 no se ha publicado. Por tipo de plazo, en la API y en los paquetes:
+Hoy `vacaciones` va del 2026-01-01 al 2027-01-04, el fin del segundo periodo general de 2026: los días que siguen los fija la RMF para 2027, que no se ha publicado. Por tipo de plazo, en la API y en los paquetes:
 
 | Tipo de plazo | Cobertura |
 | --- | --- |
-| `general` | del 2026-01-01 al 2026-11-30 |
+| `general` | del 2026-01-01 al 2027-01-04 |
 | `declaraciones_pagos` | del 2026-01-01 al 2100-12-31 |
 
-En las descargas la cobertura es la de la lista, que trae los días del artículo 12 solo de los años de las vacaciones capturadas: hoy `declaraciones_pagos` va del 2026-01-01 al 2026-12-31 y `general` del 2026-01-01 al 2026-11-30.
+En las descargas la cobertura es la de la lista, que trae los días del artículo 12 solo de los años de las vacaciones capturadas: hoy `declaraciones_pagos` va del 2026-01-01 al 2027-12-31 y `general` del 2026-01-01 al 2027-01-04.
 
-La lista de días por sí sola no dice hasta dónde está completa: en diciembre de 2026 no hay vacaciones listadas, y eso no quiere decir que no las haya. La cobertura de cada tipo de plazo en la lista viene aparte en `/descargas/dias-inhabiles-coberturas.json` y `.csv` y en la tabla `coberturas_calendario` del SQLite (con `autoridad` igual a `sat`), y la API manda la suya en el 422 `calendario-incompleto` y en las advertencias de `/v1/dias-inhabiles`.
+La lista de días por sí sola no dice hasta dónde está completa: después del 4 de enero de 2027 no hay vacaciones listadas, y eso no quiere decir que no las haya. La cobertura de cada tipo de plazo en la lista viene aparte en `/descargas/dias-inhabiles-coberturas.json` y `.csv` y en la tabla `coberturas_calendario` del SQLite (con `autoridad` igual a `sat`), y la API manda la suya en el 422 `calendario-incompleto` y en las advertencias de `/v1/dias-inhabiles`.
 
 ## Dónde consultarlo
 

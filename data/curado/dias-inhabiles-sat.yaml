@@ -10,16 +10,16 @@
 # 2.1.6, fracción II) se capturan también como vacaciones: en esos plazos cuentan como hábiles, que
 # es el lado seguro para el contribuyente (el plazo vence antes, no después).
 #
-# El segundo periodo general de vacaciones de 2026 no se ha publicado: la lista de vacaciones
-# está completa hasta el 30 de noviembre de 2026. Cuando se publique, se agregan sus días y se
-# extiende la cobertura.
+# La lista de vacaciones está completa hasta el 4 de enero de 2027, el fin del segundo periodo
+# general de 2026. Los días inhábiles que siguen los da la regla 2.1.6 de la RMF para 2027: cuando
+# se publique, se agregan y se extiende la cobertura.
 #
 # En la carpeta generada, `calendario.json` declara la cobertura de la API (declaraciones_pagos
 # hasta 2100, por la regla del art. 12), mientras `dias-inhabiles.json` solo trae los días de los
-# años que cubre este archivo (hoy 2026).
+# años que cubre este archivo (hoy 2026 y 2027).
 dataset: dias-inhabiles.sat
 cobertura:
-  vacaciones: { desde: 2026-01-01, hasta: 2026-11-30 }
+  vacaciones: { desde: 2026-01-01, hasta: 2027-01-04 }
 fuentes:
   rmf-2026-2.1.6-i:
     nombre: "Resolución Miscelánea Fiscal para 2026"
@@ -49,6 +49,13 @@ fuentes:
     fragmento: "2.1.6. ... I. ... II. Son días inhábiles para el SAT el 2 y 3 de abril, así como el 2 de noviembre de 2026. III. y IV. ..."
     licencia: "Texto oficial publicado en el DOF; no es objeto de derecho de autor (LFDA art. 14, fracción VIII)"
     licencia_url: https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf
+  quinta-rm-2026:
+    nombre: "Quinta Resolución de Modificaciones a la Resolución Miscelánea Fiscal para 2026 y anexos 1 y 2"
+    url: https://dof.gob.mx/nota_detalle.php?codigo=5807946&fecha=17/12/2026
+    fecha_publicacion: 2026-12-17
+    fragmento: "2.1.6. ... I. a III. ... IV. El segundo periodo general de vacaciones de 2026, comprende del 18 de diciembre de 2026 al 4 de enero de 2027. V. ..."
+    licencia: "Texto oficial publicado en el DOF; no es objeto de derecho de autor (LFDA art. 14, fracción VIII)"
+    licencia_url: https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf
 registros:
   # Regla 2.1.6, fracción I: cola del segundo periodo de 2025 (el 1 de enero ya es de descanso
   # por el art. 12 y no se repite).
@@ -71,3 +78,21 @@ registros:
   - { fecha: 2026-07-31, autoridad: sat, motivo: "Primer periodo general de vacaciones de 2026", tipo: vacaciones, fuente: primera-rm-2026 }
   # Regla 2.1.6, fracción II (Cuarta Resolución de Modificaciones, en vigor el día de publicación).
   - { fecha: 2026-11-02, autoridad: sat, motivo: "Día inhábil para el SAT", tipo: vacaciones, fuente: cuarta-rm-2026 }
+  # Regla 2.1.6, fracción IV (Quinta Resolución de Modificaciones): todo el periodo, sin el 25 de
+  # diciembre ni el 1 de enero, que ya son de descanso por el art. 12.
+  - { fecha: 2026-12-18, autoridad: sat, motivo: "Segundo periodo general de vacaciones de 2026", tipo: vacaciones, fuente: quinta-rm-2026 }
+  - { fecha: 2026-12-19, autoridad: sat, motivo: "Segundo periodo general de vacaciones de 2026", tipo: vacaciones, fuente: quinta-rm-2026 }
+  - { fecha: 2026-12-20, autoridad: sat, motivo: "Segundo periodo general de vacaciones de 2026", tipo: vacaciones, fuente: quinta-rm-2026 }
+  - { fecha: 2026-12-21, autoridad: sat, motivo: "Segundo periodo general de vacaciones de 2026", tipo: vacaciones, fuente: quinta-rm-2026 }
+  - { fecha: 2026-12-22, autoridad: sat, motivo: "Segundo periodo general de vacaciones de 2026", tipo: vacaciones, fuente: quinta-rm-2026 }
+  - { fecha: 2026-12-23, autoridad: sat, motivo: "Segundo periodo general de vacaciones de 2026", tipo: vacaciones, fuente: quinta-rm-2026 }
+  - { fecha: 2026-12-24, autoridad: sat, motivo: "Segundo periodo general de vacaciones de 2026", tipo: vacaciones, fuente: quinta-rm-2026 }
+  - { fecha: 2026-12-26, autoridad: sat, motivo: "Segundo periodo general de vacaciones de 2026", tipo: vacaciones, fuente: quinta-rm-2026 }
+  - { fecha: 2026-12-27, autoridad: sat, motivo: "Segundo periodo general de vacaciones de 2026", tipo: vacaciones, fuente: quinta-rm-2026 }
+  - { fecha: 2026-12-28, autoridad: sat, motivo: "Segundo periodo general de vacaciones de 2026", tipo: vacaciones, fuente: quinta-rm-2026 }
+  - { fecha: 2026-12-29, autoridad: sat, motivo: "Segundo periodo general de vacaciones de 2026", tipo: vacaciones, fuente: quinta-rm-2026 }
+  - { fecha: 2026-12-30, autoridad: sat, motivo: "Segundo periodo general de vacaciones de 2026", tipo: vacaciones, fuente: quinta-rm-2026 }
+  - { fecha: 2026-12-31, autoridad: sat, motivo: "Segundo periodo general de vacaciones de 2026", tipo: vacaciones, fuente: quinta-rm-2026 }
+  - { fecha: 2027-01-02, autoridad: sat, motivo: "Segundo periodo general de vacaciones de 2026", tipo: vacaciones, fuente: quinta-rm-2026 }
+  - { fecha: 2027-01-03, autoridad: sat, motivo: "Segundo periodo general de vacaciones de 2026", tipo: vacaciones, fuente: quinta-rm-2026 }
+  - { fecha: 2027-01-04, autoridad: sat, motivo: "Segundo periodo general de vacaciones de 2026", tipo: vacaciones, fuente: quinta-rm-2026 }

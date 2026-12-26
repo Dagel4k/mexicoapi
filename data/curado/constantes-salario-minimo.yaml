@@ -60,6 +60,13 @@ fuentes:
     fragmento: "Los salarios mínimos generales que tendrán vigencia a partir del 1º de enero de 2026, reflejan un incremento de la siguiente manera: · En 13.0% en la Zona del Salario Mínimo General (ZSMG), con lo que será de 315.04 pesos por jornada diaria de trabajo; que se compone de 17.01 pesos de MIR más un aumento por fijación de 6.5%. · En 5.0% en la Zona Libre de la Frontera Norte (ZLFN), con lo que será de 440.87 pesos por jornada diaria de trabajo. En este caso no se aplica el MIR."
     licencia: "Texto oficial publicado en el DOF; no es objeto de derecho de autor (LFDA art. 14, fracción VIII)"
     licencia_url: https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf
+  sm-2027:
+    nombre: "CONASAMI. Resolución que fija los salarios mínimos a partir del 1 de enero de 2027"
+    url: https://dof.gob.mx/nota_detalle.php?codigo=5808309&fecha=21/12/2026
+    fecha_publicacion: 2026-12-21
+    fragmento: "Los salarios mínimos generales que tendrán vigencia a partir del 1º de enero de 2027, reflejan un incremento de la siguiente manera: · En 10.5% en la Zona del Salario Mínimo General (ZSMG), con lo que será de 348.12 pesos por jornada diaria de trabajo; que se compone de 11.83 pesos de MIR más un aumento por fijación de 6.5%. · En 5.0% en la Zona Libre de la Frontera Norte (ZLFN), con lo que será de 462.91 pesos por jornada diaria de trabajo. En este caso el MIR es de cero pesos."
+    licencia: "Texto oficial publicado en el DOF; no es objeto de derecho de autor (LFDA art. 14, fracción VIII)"
+    licencia_url: https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf
 registros:
   - { anio: 2019, zona: general, diario: "102.68", vigencia_desde: 2019-01-01, fuente: sm-2019 }
   - { anio: 2019, zona: zlfn, diario: "176.72", vigencia_desde: 2019-01-01, fuente: sm-2019 }
@@ -77,3 +84,5 @@ registros:
   - { anio: 2025, zona: zlfn, diario: "419.88", vigencia_desde: 2025-01-01, fuente: sm-2025 }
   - { anio: 2026, zona: general, diario: "315.04", vigencia_desde: 2026-01-01, fuente: sm-2026 }
   - { anio: 2026, zona: zlfn, diario: "440.87", vigencia_desde: 2026-01-01, fuente: sm-2026 }
+  - { anio: 2027, zona: general, diario: "348.12", vigencia_desde: 2027-01-01, fuente: sm-2027 }
+  - { anio: 2027, zona: zlfn, diario: "462.91", vigencia_desde: 2027-01-01, fuente: sm-2027 }

@@ -117,12 +117,12 @@ En `/v1/dias-habiles` van dentro de `data`, junto a `data.advertencias`; en `/v1
 | `codigo` | Qué significa | Cuándo sale | Qué hacer |
 | --- | --- | --- | --- |
 | `calendario-incompleto` | El cálculo pasó por un año que el calendario no cubre y ahí solo descontó sábados y domingos | Con `permitir_incompleto=true`, fuera de la [cobertura](#cobertura-del-calendario) | El resultado puede ser anterior al real: no lo uses como vencimiento sin revisar el calendario de ese año |
-| `tipo-plazo-incompleto` | El cálculo pasó por fechas que el calendario de ese `tipo_plazo` no cubre: se descontaron los días publicados y los fines de semana, pero pueden faltar días de algún tipo | Con `permitir_incompleto=true`; hoy, `sat` con `general` después del 2026-11-30 | El resultado puede cambiar cuando se publique lo que falta: revísalo entonces |
+| `tipo-plazo-incompleto` | El cálculo pasó por fechas que el calendario de ese `tipo_plazo` no cubre: se descontaron los días publicados y los fines de semana, pero pueden faltar días de algún tipo | Con `permitir_incompleto=true`; hoy, `sat` con `general` después del 2027-01-04 | El resultado puede cambiar cuando se publique lo que falta: revísalo entonces |
 | `lista-incompleta` | La lista del año solo está completa para algunos tipos de plazo | `dias-inhabiles` con `sat` en un año que `general` no cubre completo | Para `declaraciones_pagos` la lista está completa; para `general` pueden faltar vacaciones |
 | `lft-art-715` | El calendario de la LFT no tiene los festivos del calendario oficial ni las suspensiones de labores de los tribunales | Siempre con `lft` | Revisa el calendario del tribunal o del centro de conciliación: el vencimiento real puede ser posterior |
 | `transmision-poder-ejecutivo` | En un año de [transmisión del Poder Ejecutivo](#transmisión-del-poder-ejecutivo) no se descuentan el 1o. de octubre ni el 1o. de diciembre | `sat`, en un cálculo que pasa por alguno de esos días que caiga de lunes a viernes, o en la lista de ese año; el texto nombra solo esos (en 2030, el 1o. de octubre: el 1o. de diciembre es domingo) | Si el SAT declara inhábil alguno de los dos, el plazo que lo cruce vence un día hábil después |
 | `prorroga-art-12` | El resultado cae en viernes, en vacaciones del SAT o en un cierre bancario, y el [quinto párrafo del artículo 12](#prórroga-del-artículo-12-del-cff) puede prorrogarlo | `sat` con `declaraciones_pagos` | El resultado no incluye la prórroga: aplícala si corresponde según dónde se presenta o se paga |
-| `vacaciones-sin-publicar` | El resultado cae fuera de las vacaciones del SAT publicadas; si ese día resulta ser de vacaciones, puede aplicar la prórroga | `sat` con `declaraciones_pagos`; hoy, después del 2026-11-30 | Revisa el resultado cuando el SAT publique el periodo |
+| `vacaciones-sin-publicar` | El resultado cae fuera de las vacaciones del SAT publicadas; si ese día resulta ser de vacaciones, puede aplicar la prórroga | `sat` con `declaraciones_pagos`; hoy, después del 2027-01-04 | Revisa el resultado cuando el SAT publique el periodo |
 | `api-fallo` | La API falló (sin conexión, tiempo agotado, 5xx, 429 o una respuesta que no es de la API) y la respuesta sale de los datos del paquete | Cliente de `mexicoapi` | Los datos pueden no estar al día |
 | `respuesta-guardada` | La API falló y la respuesta es una guardada en la caché del cliente, ya caducada | Cliente de `mexicoapi` con caché | La respuesta viene de la caché; reintenta más tarde si necesitas lo más reciente |
 | `datos-viejos` | La serie del paquete (FIX o UDIS) termina hace más de 7 días | Cliente de `mexicoapi` | Trátalo igual que `datos-del-paquete`: el dato puede no estar al día. Consulta la API o actualiza el paquete |
@@ -323,8 +323,8 @@ Con `lft`, los días inhábiles son sábados, domingos y los de descanso obligat
   "resultado": "2026-12-29",
   "inhabiles_saltados": [
     {
-      "fecha": "2026-12-25",
-      "motivo": "25 de diciembre",
+      "fecha": "2027-02-01",
+      "motivo": "Primer lunes de febrero, en conmemoración del 5 de febrero",
       "tipo": "descanso",
       "fuente": {
         "nombre": "Ley Federal del Trabajo, artículo 74",
@@ -360,8 +360,8 @@ curl "https://mexicoapi.dagel4k.workers.dev/v1/dias-habiles?autoridad=cnbv&desde
   "resultado": "2026-12-29",
   "inhabiles_saltados": [
     {
-      "fecha": "2026-12-25",
-      "motivo": "25 de diciembre",
+      "fecha": "2027-02-01",
+      "motivo": "Primer lunes de febrero, en conmemoración del 5 de febrero",
       "tipo": "descanso",
       "fuente": {
         "nombre": "Disposiciones de carácter general que señalan los días del año 2026 en que las entidades financieras sujetas a la supervisión de la Comisión Nacional Bancaria y de Valores deberán cerrar sus puertas y suspender sus operaciones",
@@ -432,30 +432,30 @@ curl "https://mexicoapi.dagel4k.workers.dev/v1/dias-habiles?autoridad=sat&tipo_p
 
 El resultado es el lunes 2026-11-02, con la advertencia "El resultado (2026-11-02) es día de vacaciones del SAT y día de cierre bancario según la CNBV. El art. 12 del CFF, quinto párrafo, prorroga el plazo …". Su código en `avisos` es `prorroga-art-12`. La advertencia solo conoce lo publicado: fuera de la cobertura de la CNBV no se sabe qué días cierran los bancos.
 
-Si el resultado cae fuera de las vacaciones del SAT publicadas (después de su fin o antes de su inicio), no se sabe si ese día es de vacaciones, y `advertencias` lo dice (en `avisos`, con el código `vacaciones-sin-publicar`). Del 22 de diciembre de 2026, 5 días hábiles con `declaraciones_pagos` dan el 2026-12-30, mientras falte el segundo periodo de vacaciones:
+Si el resultado cae fuera de las vacaciones del SAT publicadas (después de su fin o antes de su inicio), no se sabe si ese día es de vacaciones, y `advertencias` lo dice (en `avisos`, con el código `vacaciones-sin-publicar`). Del 29 de enero de 2027, 5 días hábiles con `declaraciones_pagos` dan el 2027-02-08, mientras no se publiquen los días inhábiles de 2027:
 
 ```bash
-curl "https://mexicoapi.dagel4k.workers.dev/v1/dias-habiles?autoridad=sat&tipo_plazo=declaraciones_pagos&desde=2026-12-22&dias=5"
+curl "https://mexicoapi.dagel4k.workers.dev/v1/dias-habiles?autoridad=sat&tipo_plazo=declaraciones_pagos&desde=2027-01-29&dias=5"
 ```
 
 ```json
 {
   "autoridad": "sat",
-  "desde": "2026-12-22",
+  "desde": "2027-01-29",
   "dias": 5,
-  "resultado": "2026-12-30",
+  "resultado": "2027-02-08",
   "inhabiles_saltados": [
     {
-      "fecha": "2026-12-25",
-      "motivo": "25 de diciembre",
+      "fecha": "2027-02-01",
+      "motivo": "Primer lunes de febrero, en conmemoración del 5 de febrero",
       "tipo": "descanso",
       "fuente": { "nombre": "Código Fiscal de la Federación, artículo 12", "…": "…" }
     }
   ],
   "advertencias": [
-    "Las vacaciones del SAT posteriores al 2026-11-30 no están publicadas: si el 2026-12-30 resulta ser día de vacaciones, el art. 12 del CFF, quinto párrafo, puede prorrogar el plazo al siguiente día hábil. El resultado no incluye esa prórroga."
+    "Las vacaciones del SAT posteriores al 2027-01-04 no están publicadas: si el 2027-02-08 resulta ser día de vacaciones, el art. 12 del CFF, quinto párrafo, puede prorrogar el plazo al siguiente día hábil. El resultado no incluye esa prórroga."
   ],
-  "avisos": [{ "codigo": "vacaciones-sin-publicar", "texto": "Las vacaciones del SAT posteriores al 2026-11-30 no están publicadas: …" }]
+  "avisos": [{ "codigo": "vacaciones-sin-publicar", "texto": "Las vacaciones del SAT posteriores al 2027-01-04 no están publicadas: …" }]
 }
 ```
 
@@ -513,16 +513,16 @@ La CNBV publica su calendario año con año y el SAT publica sus periodos de vac
 
 | Calendario | Cobertura |
 | --- | --- |
-| `cnbv` | del 2025-01-01 al 2026-12-31 |
+| `cnbv` | del 2025-01-01 al 2027-12-31 |
 | `sat`, `tipo_plazo=declaraciones_pagos` | del 2026-01-01 al 2100-12-31 |
-| `sat`, `tipo_plazo=general` | del 2026-01-01 al 2026-11-30 |
+| `sat`, `tipo_plazo=general` | del 2026-01-01 al 2027-01-04 |
 
-El plazo `general` del SAT termina el 30 de noviembre de 2026 porque el segundo periodo general de vacaciones de 2026 todavía no se publica, y sin él no se sabe qué días de diciembre son inhábiles. Los días de descanso del artículo 12 se calculan por regla, y por eso `declaraciones_pagos`, que no cuenta las vacaciones, llega a 2100. El calendario de la CNBV y las vacaciones del SAT se amplían cuando se captura la publicación correspondiente ([cómo se hace](../operacion/datos-curados.md)).
+El plazo `general` del SAT termina el 4 de enero de 2027, con el segundo periodo general de vacaciones de 2026, porque los días inhábiles que siguen los fija la Resolución Miscelánea Fiscal para 2027, que todavía no se publica. Los días de descanso del artículo 12 se calculan por regla, y por eso `declaraciones_pagos`, que no cuenta las vacaciones, llega a 2100. El calendario de la CNBV y las vacaciones del SAT se amplían cuando se captura la publicación correspondiente ([cómo se hace](../operacion/datos-curados.md)).
 
 Fuera de la cobertura responde 422 `calendario-incompleto`. Cuando otro `tipo_plazo` sí cubre la fecha, el `detail` propone primero `permitir_incompleto=true` y el otro `tipo_plazo` solo para un plazo de declaraciones o pagos:
 
 ```bash
-curl "https://mexicoapi.dagel4k.workers.dev/v1/dias-habiles?autoridad=sat&tipo_plazo=general&desde=2026-11-27&dias=5"
+curl "https://mexicoapi.dagel4k.workers.dev/v1/dias-habiles?autoridad=sat&tipo_plazo=general&desde=2027-01-04&dias=5"
 ```
 
 ```json
@@ -530,60 +530,60 @@ curl "https://mexicoapi.dagel4k.workers.dev/v1/dias-habiles?autoridad=sat&tipo_p
   "type": "https://github.com/Dagel4k/mexicoapi/blob/main/docs/api/problemas.md#calendario-incompleto",
   "title": "Calendario incompleto",
   "status": 422,
-  "detail": "El calendario del SAT para tipo_plazo=general no cubre 2026-12-01; cubre del 2026-01-01 al 2026-11-30 porque los días de tipo vacaciones posteriores no están publicados o no se han cargado. Puedes calcular con permitir_incompleto=true: descuenta lo publicado y el resultado puede cambiar cuando se publique lo que falta. Solo si el plazo es para presentar declaraciones o pagar contribuciones, usa tipo_plazo=declaraciones_pagos, que no los cuenta y cubre del 2026-01-01 al 2100-12-31.",
+  "detail": "El calendario del SAT para tipo_plazo=general no cubre 2027-01-05; cubre del 2026-01-01 al 2027-01-04 porque los días de tipo vacaciones posteriores no están publicados o no se han cargado. Puedes calcular con permitir_incompleto=true: descuenta lo publicado y el resultado puede cambiar cuando se publique lo que falta. Solo si el plazo es para presentar declaraciones o pagar contribuciones, usa tipo_plazo=declaraciones_pagos, que no los cuenta y cubre del 2026-01-01 al 2100-12-31.",
   "instance": "/v1/dias-habiles",
   "autoridad": "sat",
-  "fecha": "2026-12-01",
-  "cobertura": { "desde": "2026-01-01", "hasta": "2026-11-30" }
+  "fecha": "2027-01-05",
+  "cobertura": { "desde": "2026-01-01", "hasta": "2027-01-04" }
 }
 ```
 
-Con `permitir_incompleto=true`, un plazo que tiene calendario de respaldo no se limita a los fines de semana: sigue descontando los días ya conocidos (el 25 de diciembre y los demás días del artículo 12) y avisa de lo que puede faltar. Del 27 de noviembre de 2026, 20 días hábiles con `tipo_plazo=general`:
+Con `permitir_incompleto=true`, un plazo que tiene calendario de respaldo no se limita a los fines de semana: sigue descontando los días ya conocidos (el primer lunes de febrero y los demás días del artículo 12) y avisa de lo que puede faltar. Del 4 de enero de 2027, 20 días hábiles con `tipo_plazo=general`:
 
 ```bash
-curl "https://mexicoapi.dagel4k.workers.dev/v1/dias-habiles?autoridad=sat&tipo_plazo=general&desde=2026-11-27&dias=20&permitir_incompleto=true"
+curl "https://mexicoapi.dagel4k.workers.dev/v1/dias-habiles?autoridad=sat&tipo_plazo=general&desde=2027-01-04&dias=20&permitir_incompleto=true"
 ```
 
 ```json
 {
   "autoridad": "sat",
-  "desde": "2026-11-27",
+  "desde": "2027-01-04",
   "dias": 20,
-  "resultado": "2026-12-28",
+  "resultado": "2027-02-02",
   "inhabiles_saltados": [
     {
-      "fecha": "2026-12-25",
-      "motivo": "25 de diciembre",
+      "fecha": "2027-02-01",
+      "motivo": "Primer lunes de febrero, en conmemoración del 5 de febrero",
       "tipo": "descanso",
       "fuente": { "nombre": "Código Fiscal de la Federación, artículo 12", "…": "…" }
     }
   ],
   "advertencias": [
-    "Calendario incompleto: SAT con tipo_plazo=general cubre del 2026-01-01 al 2026-11-30; fuera de ese rango pueden faltar días de tipo vacaciones, que no están publicados o no se han cargado, y solo se descontaron los días publicados y los fines de semana."
+    "Calendario incompleto: SAT con tipo_plazo=general cubre del 2026-01-01 al 2027-01-04; fuera de ese rango pueden faltar días de tipo vacaciones, que no están publicados o no se han cargado, y solo se descontaron los días publicados y los fines de semana."
   ],
   "avisos": [{ "codigo": "tipo-plazo-incompleto", "texto": "Calendario incompleto: SAT con tipo_plazo=general …" }]
 }
 ```
 
-El resultado puede cambiar cuando se publique el periodo de vacaciones faltante. Si el cálculo sigue más allá de la cobertura más amplia del calendario (para el SAT, el 31 de diciembre de 2100), se suma el aviso de solo fines de semana de arriba, con la autoridad en mayúsculas y lo que puede faltar: `Calendario incompleto: SAT 2101; solo se descontaron fines de semana. Pueden faltar días del art. 12 del CFF, como el 25 de diciembre y el 1 de enero, y vacaciones del SAT.` (sin las vacaciones con `declaraciones_pagos`). Lo mismo antes de 2026. Si el cálculo no entra en la zona incompleta, no hay aviso.
+El resultado puede cambiar cuando se publiquen los días que faltan. Si el cálculo sigue más allá de la cobertura más amplia del calendario (para el SAT, el 31 de diciembre de 2100), se suma el aviso de solo fines de semana de arriba, con la autoridad en mayúsculas y lo que puede faltar: `Calendario incompleto: SAT 2101; solo se descontaron fines de semana. Pueden faltar días del art. 12 del CFF, como el 25 de diciembre y el 1 de enero, y vacaciones del SAT.` (sin las vacaciones con `declaraciones_pagos`). Lo mismo antes de 2026. Si el cálculo no entra en la zona incompleta, no hay aviso.
 
-Con la CNBV no hay respaldo: después del 31 de diciembre de 2026 solo se descuentan fines de semana, y la advertencia nombra el riesgo, porque los bancos cierran días que no son fin de semana:
+Con la CNBV no hay respaldo: después del 31 de diciembre de 2027 solo se descuentan fines de semana, y la advertencia nombra el riesgo, porque los bancos cierran días que no son fin de semana:
 
 ```bash
-curl "https://mexicoapi.dagel4k.workers.dev/v1/dias-habiles?autoridad=cnbv&desde=2026-12-31&dias=1&permitir_incompleto=true"
+curl "https://mexicoapi.dagel4k.workers.dev/v1/dias-habiles?autoridad=cnbv&desde=2027-12-31&dias=1&permitir_incompleto=true"
 ```
 
 ```json
 {
   "autoridad": "cnbv",
-  "desde": "2026-12-31",
+  "desde": "2027-12-31",
   "dias": 1,
-  "resultado": "2027-01-01",
+  "resultado": "2028-01-03",
   "inhabiles_saltados": [],
   "advertencias": [
-    "Calendario incompleto: CNBV 2027; solo se descontaron fines de semana. Pueden faltar días de cierre bancario, como el 1 de enero."
+    "Calendario incompleto: CNBV 2028; solo se descontaron fines de semana. Pueden faltar días de cierre bancario, como el 1 de enero."
   ],
-  "avisos": [{ "codigo": "calendario-incompleto", "texto": "Calendario incompleto: CNBV 2027; …" }]
+  "avisos": [{ "codigo": "calendario-incompleto", "texto": "Calendario incompleto: CNBV 2028; …" }]
 }
 ```
 
@@ -603,7 +603,7 @@ Lista los días inhábiles de un año: los que salen de una regla (los del artí
 | --- | --- |
 | `lft` | 7 fechas: 01-01, 02-02, 03-16, 05-01, 09-16, 11-16 y 12-25 |
 | `cnbv` | 11 fechas: 01-01, 02-02, 03-16, 04-02, 04-03, 05-01, 09-16, 11-02, 11-16, 12-12 y 12-25 |
-| `sat` | 24 fechas, entre días de descanso del artículo 12 y días de vacaciones |
+| `sat` | 37 fechas, entre días de descanso del artículo 12 y días de vacaciones |
 
 `tipo` es `descanso` para los días que no cuentan en ningún plazo y `vacaciones` para los periodos de vacaciones del SAT y el 2 y 3 de abril y el 2 de noviembre de 2026 (días inhábiles de la regla 2.1.6 que se tratan igual), que en los plazos de declaraciones y pagos cuentan como hábiles ([SAT y tipo de plazo](#sat-y-tipo-de-plazo)). La LFT y la CNBV solo tienen `descanso`.
 
@@ -620,26 +620,13 @@ Lista los días inhábiles de un año: los que salen de una regla (los del artí
 }
 ```
 
-Un año que la cobertura del calendario no alcanza da 422 `calendario-incompleto`: fuera de 2007 a 2100 con `lft`, de 2025 a 2026 con `cnbv` y de 2026 a 2100 con `sat`.
+Un año que la cobertura del calendario no alcanza da 422 `calendario-incompleto`: fuera de 2007 a 2100 con `lft`, de 2025 a 2027 con `cnbv` y de 2026 a 2100 con `sat`.
 
 ### Advertencias de la lista
 
 `advertencias` es un campo de primer nivel de esta ruta, junto a `data` y `meta`. No es lo mismo que `data.advertencias` de [`/v1/dias-habiles`](#dias-habiles), que avisa de un cálculo. Aquí avisa de que la lista de un año puede estar incompleta para algún tipo de plazo o de lo que no incluye. Es `[]` cuando la lista está completa, como en `cnbv`. Con `lft` siempre trae el aviso de que la lista no tiene los festivos ni las suspensiones de labores del artículo 715; con `sat`, en 2030 y cada seis años, el de la [transmisión del Poder Ejecutivo](#transmisión-del-poder-ejecutivo). `avisos` trae las mismas con su [código](#avisos): `lista-incompleta`, `lft-art-715` o `transmision-poder-ejecutivo`.
 
-El SAT 2026 es el caso hoy: el segundo periodo general de vacaciones no se ha publicado, y la lista de vacaciones solo está completa hasta el 30 de noviembre. La lista de 2026 se responde igual, con los 23 días publicados, y la advertencia dice qué puede faltar:
-
-```json
-{
-  "data": [ "…23 días…" ],
-  "advertencias": [
-    "Los días de tipo vacaciones del SAT solo están completos del 2026-01-01 al 2026-11-30; fuera de ese rango pueden faltar. Para tipo_plazo=declaraciones_pagos, que no los cuenta, la lista de 2026 está completa."
-  ],
-  "avisos": [{ "codigo": "lista-incompleta", "texto": "Los días de tipo vacaciones del SAT solo están completos …" }],
-  "meta": { "dataset": "dias-inhabiles.sat", "…": "…" }
-}
-```
-
-Para un plazo de declaraciones y pagos la lista de 2026 está completa; para un plazo general falta lo que el SAT publique para diciembre. Cuando se capture ese periodo, la advertencia desaparece. De 2027 a 2100 la lista trae los 8 días del artículo 12, calculados por regla, con la misma advertencia mientras no se publiquen las vacaciones de ese año:
+El SAT 2027 es el caso hoy: los días inhábiles de la Resolución Miscelánea Fiscal para 2027 no se han publicado, y la lista de vacaciones solo está completa hasta el 4 de enero, el fin del segundo periodo general de 2026. La lista de 2027 se responde igual, con los 11 días conocidos, y la advertencia dice qué puede faltar:
 
 ```bash
 curl "https://mexicoapi.dagel4k.workers.dev/v1/dias-inhabiles?autoridad=sat&anio=2027"
@@ -647,14 +634,16 @@ curl "https://mexicoapi.dagel4k.workers.dev/v1/dias-inhabiles?autoridad=sat&anio
 
 ```json
 {
-  "data": [ "…2027-01-01, 02-01, 03-15, 05-01, 05-05, 09-16, 11-15 y 12-25…" ],
+  "data": [ "…2027-01-01, 01-02, 01-03, 01-04, 02-01, 03-15, 05-01, 05-05, 09-16, 11-15 y 12-25…" ],
   "advertencias": [
-    "Los días de tipo vacaciones del SAT solo están completos del 2026-01-01 al 2026-11-30; fuera de ese rango pueden faltar. Para tipo_plazo=declaraciones_pagos, que no los cuenta, la lista de 2027 está completa."
+    "Los días de tipo vacaciones del SAT solo están completos del 2026-01-01 al 2027-01-04; fuera de ese rango pueden faltar. Para tipo_plazo=declaraciones_pagos, que no los cuenta, la lista de 2027 está completa."
   ],
   "avisos": [{ "codigo": "lista-incompleta", "texto": "Los días de tipo vacaciones del SAT solo están completos …" }],
   "meta": { "dataset": "dias-inhabiles.sat", "…": "…" }
 }
 ```
+
+Para un plazo de declaraciones y pagos la lista de 2027 está completa; para un plazo general falta lo que el SAT publique para ese año. Cuando se capture, la advertencia desaparece. De 2028 a 2100 la lista trae los 8 días del artículo 12, calculados por regla, con la misma advertencia mientras no se publiquen las vacaciones de cada año.
 
 Un año después de 2100 no se responde: `anio=2101` da 422 con `"detail": "El calendario del SAT no cubre el año 2101; cubre del 2026-01-01 al 2100-12-31."`.
 
@@ -739,7 +728,7 @@ La ruta calcula con la regla del CFF y su `fundamento` cita el artículo 20 del 
 `operacion` solo responde cuando la respuesta es cierta, es decir, cuando están cargados todos los días hasta la víspera de la operación en que pudo haber publicación:
 
 - no cuentan los sábados ni los domingos, porque el DOF no publica el FIX esos días;
-- tampoco los días de descanso del [calendario de la CNBV](../datos/dias-inhabiles-cnbv.md) dentro de su cobertura (hoy del 2025-01-01 al 2026-12-31), porque en un feriado bancario no hay publicación;
+- tampoco los días de descanso del [calendario de la CNBV](../datos/dias-inhabiles-cnbv.md) dentro de su cobertura (hoy del 2025-01-01 al 2027-12-31), porque en un feriado bancario no hay publicación;
 - fuera de esa cobertura la API no sabe qué días son feriados, y un feriado entre semana cuenta como un día sin cargar.
 
 Si falta alguno de esos días, no devuelve un valor anterior: responde 404 `dato-no-disponible`. La actualización diaria del FIX corre a partir de las 12:47 de la Ciudad de México, con una corrida de respaldo a partir de las 16:17 (GitHub puede retrasar la corrida varias horas), y llega a la API cuando se fusiona su PR y termina el despliegue, así que una consulta temprano por la operación de mañana da 404 hasta entonces; vuelve a intentar después.

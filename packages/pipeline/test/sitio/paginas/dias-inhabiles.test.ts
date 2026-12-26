@@ -83,6 +83,10 @@ const DESCARGAS = new Map(
 
 let sat: CalendarioDePagina;
 let cnbv: CalendarioDePagina;
+// Los mismos calendarios cortados en fechas fijas, para lo que las páginas dicen cuando falta una
+// publicación: así estas pruebas no cambian al capturar la siguiente.
+let satCorto: CalendarioDePagina;
+let cnbvCorto: CalendarioDePagina;
 let manifiestoSat: Manifiesto;
 let manifiestoCnbv: Manifiesto;
 let vacacionesSat: DiaInhabilCurado[];
@@ -96,6 +100,18 @@ beforeAll(async () => {
   manifiestoSat = deSat.manifiesto;
   manifiestoCnbv = deCnbv.manifiesto;
   vacacionesSat = deSat.registros.filter((r) => r.tipo === "vacaciones");
+  satCorto = calendarioDePagina(
+    "sat",
+    vacacionesSat.filter((v) => v.fecha <= "2026-11-30"),
+    { vacaciones: { desde: "2026-01-01", hasta: "2026-11-30" } },
+    sat.meta,
+  );
+  cnbvCorto = calendarioDePagina(
+    "cnbv",
+    deCnbv.registros.filter((d) => d.fecha <= "2026-12-31"),
+    { descanso: { desde: "2025-01-01", hasta: "2026-12-31" } },
+    cnbv.meta,
+  );
 });
 
 /** El año de las páginas en el build: el de la fecha más reciente del FIX en data/. */
@@ -233,12 +249,12 @@ describe("días inhábiles del SAT", () => {
     }
   });
 
-  // El segundo periodo de vacaciones de 2026 no se ha publicado: la página no lo inventa ni da a
-  // entender que el año está completo.
+  // Con el calendario hasta el 30 de noviembre, sin el segundo periodo de vacaciones: la página no lo
+  // inventa ni da a entender que el año está completo.
   it("dice hasta dónde están publicadas las vacaciones y que las de después no están", () => {
-    const texto = html(paginaDiasSat(2026, sat));
-    const { desde, hasta } = sat.calendario.general.cobertura;
-    expect(hasta < "2026-12-31").toBe(true);
+    const texto = html(paginaDiasSat(2026, satCorto));
+    const { desde, hasta } = satCorto.calendario.general.cobertura;
+    expect(hasta).toBe("2026-11-30");
     expect(desde).toBe("2026-01-01");
     // Que no se lea como un periodo de vacaciones de enero a noviembre.
     expect(seccion(texto, "anio-2026")).toContain(
@@ -253,7 +269,7 @@ describe("días inhábiles del SAT", () => {
       expect(r.fecha <= hasta, r.fecha).toBe(true);
     }
     const pendiente = seccion(texto, "pendiente");
-    const declaraciones = sat.calendario.plazos.get("declaraciones_pagos")?.cobertura;
+    const declaraciones = satCorto.calendario.plazos.get("declaraciones_pagos")?.cobertura;
     expect(declaraciones).toBeDefined();
     expect(pendiente).toContain(
       `Para un plazo general, la lista está completa del ${fechaEnTexto(desde)} al ${fechaEnTexto(hasta)}, en la API y en la descarga`,
@@ -261,7 +277,7 @@ describe("días inhábiles del SAT", () => {
     // La API calcula los días del art. 12 hasta 2100; la descarga solo trae los años de su lista,
     // los mismos que dice dias-inhabiles-coberturas.json.
     expect(declaraciones?.hasta).toBe("2100-12-31");
-    expect(sat.lista.hasta).toBe("2026-12-31");
+    expect(satCorto.lista.hasta).toBe("2026-12-31");
     expect(pendiente).toContain(
       `<p>Para un plazo de declaraciones y pagos, en el que las vacaciones son días hábiles, la API cubre del ${fechaEnTexto(declaraciones?.desde as string)} al ${fechaEnTexto(declaraciones?.hasta as string)}, porque los días del artículo 12 se calculan por regla. La descarga trae los días de 2026, hasta donde llega su lista en <code>dias-inhabiles-coberturas.json</code>.</p>`,
     );
@@ -274,7 +290,7 @@ describe("días inhábiles del SAT", () => {
   it("si las vacaciones publicadas empiezan después del 1 de enero, dice desde y hasta cuándo", () => {
     const desdeMarzo = calendarioDePagina(
       "sat",
-      vacacionesSat.filter((v) => v.fecha >= "2026-03-01"),
+      vacacionesSat.filter((v) => v.fecha >= "2026-03-01" && v.fecha <= "2026-11-30"),
       { vacaciones: { desde: "2026-03-01", hasta: "2026-11-30" } },
       sat.meta,
     );
@@ -285,7 +301,7 @@ describe("días inhábiles del SAT", () => {
 
   // La descripción dice qué vacaciones están: las publicadas hasta una fecha, y qué año no tiene.
   it("su descripción dice hasta dónde están las vacaciones y qué año no las tiene", () => {
-    const pagina = paginaDiasSat(2026, sat);
+    const pagina = paginaDiasSat(2026, satCorto);
     expect(pagina.descripcion).toBe(
       "Días inhábiles del SAT en 2026 y 2027: los del artículo 12 del CFF y las vacaciones publicadas hasta el 30 de noviembre de 2026; las de 2027, aún no.",
     );
@@ -316,11 +332,10 @@ describe("días inhábiles del SAT", () => {
   // El título cambia con el año actual: el sitemap no puede dar una fecha anterior a ese año.
   it("su fecha en el sitemap es la de sus datos o, si es anterior, el 1 de enero del año actual", () => {
     expect(paginaDiasSat(2026, sat).modificada).toBe(manifiestoSat.as_of);
-    expect(paginaDiasSat(2027, sat).modificada).toBe("2027-01-01");
+    expect(paginaDiasSat(2028, sat).modificada).toBe("2028-01-01");
     expect(paginaDiasLft(2026).modificada).toBe(VIGENCIA_LFT);
     expect(paginaDiasLft(2027).modificada).toBe("2027-01-01");
-    expect(manifiestoCnbv.as_of < "2026-01-01").toBe(true);
-    expect(paginaDiasCnbv(2026, cnbv).modificada).toBe("2026-01-01");
+    expect(paginaDiasCnbv(2026, cnbv).modificada).toBe(manifiestoCnbv.as_of);
   });
 
   it("su ejemplo del paquete usa el cliente, que pide a la API y si no responde usa el paquete", () => {
@@ -500,22 +515,22 @@ describe("días de descanso obligatorio (LFT)", () => {
 
 describe("días inhábiles bancarios (CNBV)", () => {
   it("cada tabla es la lista de /v1/dias-inhabiles?autoridad=cnbv de su año", () => {
-    const pagina = paginaDiasCnbv(2026, cnbv);
+    const pagina = paginaDiasCnbv(2026, cnbvCorto);
     expect(pagina.ruta).toBe(RUTA_DIAS_CNBV);
     expect(pagina.h1).toBe("Días inhábiles bancarios 2026 (CNBV)");
     const texto = html(pagina);
     esperarPaginaDeCalendario(pagina, texto);
-    const { dias } = diasInhabilesCurados(cnbv.calendario, 2026);
+    const { dias } = diasInhabilesCurados(cnbvCorto.calendario, 2026);
     expect(sinDia(renglones(texto, 2026))).toEqual(esperado(dias, false));
     expect(texto).toContain(`<time datetime="${manifiestoCnbv.as_of}">`);
   });
 
   // Un año que no está cargado no se lista: la página lo dice y la API responde 422.
   it("dice qué años cubre, que el siguiente no se ha cargado y que la API trae los anteriores", () => {
-    const texto = html(paginaDiasCnbv(2026, cnbv));
+    const texto = html(paginaDiasCnbv(2026, cnbvCorto));
     expect(renglones(texto, 2027)).toEqual([]);
     const cobertura = seccion(texto, "cobertura");
-    const { desde, hasta } = cnbv.calendario.amplia;
+    const { desde, hasta } = cnbvCorto.calendario.amplia;
     expect(cobertura).toContain(
       `La lista está completa del ${fechaEnTexto(desde)} al ${fechaEnTexto(hasta)}.`,
     );
@@ -539,7 +554,7 @@ describe("días inhábiles bancarios (CNBV)", () => {
 
   // Antes de que la CNBV publique el año, la página se queda con el último que tiene.
   it("si el año actual no está cargado, muestra el último que sí y lo dice", () => {
-    const pagina = paginaDiasCnbv(2027, cnbv);
+    const pagina = paginaDiasCnbv(2027, cnbvCorto);
     expect(pagina.h1).toBe("Días inhábiles bancarios 2026 (CNBV)");
     const texto = html(pagina, 2027);
     expect(renglones(texto, 2026).length).toBeGreaterThan(0);
@@ -551,7 +566,7 @@ describe("días inhábiles bancarios (CNBV)", () => {
 
   // Ningún año faltante se queda sin nombrar, por lejos que esté el último cargado.
   it("nombra cada año que falta entre el último cargado y el siguiente al actual", () => {
-    const texto = html(paginaDiasCnbv(2028, cnbv), 2028);
+    const texto = html(paginaDiasCnbv(2028, cnbvCorto), 2028);
     expect(seccion(texto, "cobertura")).toContain(
       "Los calendarios de 2027, 2028 y 2029 no se han cargado",
     );

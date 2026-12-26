@@ -249,7 +249,7 @@ export function probarClienteSinRed(cargar: () => Promise<Modulos>): void {
       await api.diasHabiles({
         autoridad: "sat",
         tipoPlazo: "general",
-        desde: "2026-11-27",
+        desde: "2099-11-27",
         dias: 5,
         permitirIncompleto: true,
       }),

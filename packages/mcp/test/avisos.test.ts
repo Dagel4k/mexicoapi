@@ -32,7 +32,7 @@ const LLAMADAS: readonly [string, Record<string, unknown>][] = [
     {
       autoridad: "sat",
       tipo_plazo: "general",
-      desde: "2026-11-27",
+      desde: "2099-11-27",
       dias: 5,
       permitir_incompleto: true,
     },

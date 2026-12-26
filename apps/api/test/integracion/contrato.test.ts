@@ -238,6 +238,11 @@ const CASOS: Caso[] = [
     ruta: "/v1/dias-habiles?autoridad=sat&tipo_plazo=declaraciones_pagos&desde=2026-12-30&dias=2",
     estado: 200,
   },
+  // Un resultado después de las vacaciones publicadas, lleguen hasta donde lleguen.
+  {
+    ruta: `/v1/dias-habiles?autoridad=sat&tipo_plazo=declaraciones_pagos&desde=${SAT_GENERAL.hasta}&dias=5`,
+    estado: 200,
+  },
   {
     ruta: "/v1/dias-habiles?autoridad=lft&tipo_plazo=general&desde=2026-01-05&dias=10",
     estado: 400,
