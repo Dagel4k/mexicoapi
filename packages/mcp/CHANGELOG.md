@@ -1,6 +1,6 @@
 # Cambios
 
-## 0.2.2 (sin publicar)
+## 0.2.2 (2026-12-25)
 
 - Sube la dependencia a `mexicoapi` ^0.2.2, con las vacaciones del SAT de diciembre, los días de cierre bancario de 2027 y los salarios mínimos de 2027.
 

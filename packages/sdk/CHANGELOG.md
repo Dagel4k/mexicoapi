@@ -1,9 +1,10 @@
 # Cambios
 
-## 0.2.2 (sin publicar)
+## 0.2.2 (2026-12-25)
 
 - Datos: segundo periodo general de vacaciones del SAT, del 18 de diciembre de 2026 al 4 de enero de 2027 (Quinta Resolución de Modificaciones a la RMF para 2026, DOF del 17 de diciembre). Con `general`, esos días ya no cuentan y la cobertura llega al 4 de enero; antes terminaba el 30 de noviembre.
 - Datos: días de cierre bancario de 2027 (CNBV) y salarios mínimos de 2027.
+- Datos: el código 703 ahora es COBRE (antes TESORED) y se agrega OPENBANK (169), según Banxico.
 - Datos: FIX y UDIS al día.
 
 ## 0.2.1 (2026-11-02)
