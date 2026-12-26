@@ -245,7 +245,6 @@ describe("UDIS", () => {
     expect(f.map((x) => [fechaDeFila(x), valores(x)[0]])).toEqual(
       esperado.map((u) => [u.fecha, u.valor]),
     );
-    expect(f.length).toBeGreaterThan(30);
     // Cada fila lleva su fecha para que sitio.js resalte la de hoy.
     expect(f.map((x) => /^<tr data-fecha="([^"]+)">/.exec(x)?.[1])).toEqual(
       esperado.map((u) => u.fecha),
@@ -253,6 +252,26 @@ describe("UDIS", () => {
     // Los publicados después de la referencia llegan hasta el último cargado.
     expect(fechaDeFila(f.at(-1) as string)).toBe(entrada.udis.registros.at(-1)?.fecha);
     expect(html).toContain(`>${esperado.at(-1)?.valor}</data>`);
+  });
+
+  // Con las series cortadas en fechas fijas: cuántas filas salen no depende de qué dataset actualizó
+  // el bot primero.
+  it.each([
+    ["con las UDIS por delante del FIX", "2026-10-25", 40],
+    ["con las UDIS un día atrás del FIX", "2026-10-15", 30],
+  ])("%s, la tabla trae todo lo cargado desde 30 días antes", (_, hasta, filasEsperadas) => {
+    const cortada: EntradaIndicadores = {
+      ...entrada,
+      fix: {
+        ...entrada.fix,
+        registros: entrada.fix.registros.filter((r) => r.fecha_publicacion <= "2026-10-16"),
+      },
+      udis: { ...entrada.udis, registros: entrada.udis.registros.filter((u) => u.fecha <= hasta) },
+    };
+    const f = filas(dePagina(RUTA_UDIS, cortada).html, "udis-tabla");
+    expect(f).toHaveLength(filasEsperadas);
+    expect(fechaDeFila(f[0] as string)).toBe("2026-09-16");
+    expect(fechaDeFila(f.at(-1) as string)).toBe(hasta);
   });
 
   it("explica que se publican por adelantado y que la fila de hoy se resalta", () => {
