@@ -555,6 +555,17 @@ describe("publicar de datos.yml", () => {
     expect(run).toContain(`if [ "\${pide_revision}" = "si" ] && [ "\${mismo}" = "no" ]; then`);
   });
 
+  it("pone al día la rama de un PR suyo que se fusiona solo y se quedó atrás de main", async () => {
+    const run = paso(await workflow("datos.yml"), "publicar", "Publicar resultado").run ?? "";
+    const condicion = run.indexOf(`.autoMergeRequest != null and .mergeStateStatus == "BEHIND"`);
+    const actualiza = run.indexOf(`gh pr update-branch "\${pr_pendiente}" --rebase`);
+    expect(condicion).toBeGreaterThan(run.indexOf('pr_pendiente="$('));
+    expect(actualiza).toBeGreaterThan(condicion);
+    expect(run.slice(condicion, actualiza)).toContain(`if [ "\${atras}" = "true" ]; then`);
+    // Después del aviso de PR atascado: que falle no lo calla.
+    expect(condicion).toBeGreaterThan(run.indexOf(`"PR de datos atascado: \${GRUPO}"`));
+  });
+
   it("el resumen va en un bloque de código y los artefactos se leen solo si son archivos comunes", async () => {
     const datos = await workflow("datos.yml");
     const run = paso(datos, "publicar", "Publicar resultado").run ?? "";

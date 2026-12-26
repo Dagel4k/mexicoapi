@@ -665,6 +665,17 @@ jobs:
             else
               echo "::warning::No se pudo revisar si el PR ${pr_pendiente} está atascado."
             fi
+            # main exige la rama al día y la fusión automática no la actualiza: si otro PR entró
+            # antes, este se quedaría esperando. Solo uno que se fusiona solo (sin revisar).
+            if atras="$(gh pr view "${pr_pendiente}" --json autoMergeRequest,mergeStateStatus \
+              --jq '.autoMergeRequest != null and .mergeStateStatus == "BEHIND"')"; then
+              if [ "${atras}" = "true" ]; then
+                gh pr update-branch "${pr_pendiente}" --rebase \
+                  || echo "::warning::No se pudo poner al día la rama del PR ${pr_pendiente}."
+              fi
+            else
+              echo "::warning::No se pudo revisar si el PR ${pr_pendiente} está al día con main."
+            fi
             if [ "${pide_revision}" = "si" ] && [ "${mismo}" = "no" ]; then
               cuerpo="${RUNNER_TEMP}/issue-pendiente.md"
               {
