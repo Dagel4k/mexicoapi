@@ -1,11 +1,11 @@
 {
   "dataset": "bancos",
   "schema_version": 1,
-  "as_of": "2026-12-12",
-  "fetched_at": "2026-12-12T06:45:54.176Z",
+  "as_of": "2026-12-25",
+  "fetched_at": "2026-12-26T02:34:30.478Z",
   "data_file": "bancos.json",
-  "data_sha256": "1f1c49eee2bbc805dd376282df2e25abd6bb936dfa54bf54bbd532c17204b836",
-  "records": 150,
+  "data_sha256": "8ee731e40b91037112a46e0793cc1b47c494352ab971524da0c13b095bd92a9a",
+  "records": 151,
   "sources": [
     {
       "name": "Banco de México, Comprobante Electrónico de Pago: instituciones participantes",
@@ -17,8 +17,8 @@
       "raw": [
         {
           "file": "raw/cep-instituciones.json",
-          "url": "https://www.banxico.org.mx/cep/instituciones.do?fecha=12-12-2026",
-          "sha256": "20538081000452d134bf28b7e384106b2b5aa97845d42a2d0aae724d1a1e2684"
+          "url": "https://www.banxico.org.mx/cep/instituciones.do?fecha=25-12-2026",
+          "sha256": "82e37bd1077e643e2cb9404e6f6a33e52531c6ec237d0cbaea041b82c268243e"
         },
         {
           "file": "raw/cep-historico.json",

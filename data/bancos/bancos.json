@@ -1323,6 +1323,25 @@
     ]
   },
   {
+    "codigo": "169",
+    "codigo_spei": "40169",
+    "nombre_corto": "OPENBANK",
+    "razon_social": null,
+    "sector": null,
+    "tipo": "banca_multiple",
+    "participacion": "no_confirmada",
+    "activo": true,
+    "baja_detectada": null,
+    "historial": [
+      {
+        "codigo_spei": "40169",
+        "nombre_corto": "OPENBANK",
+        "desde": "2026-12-25",
+        "hasta": null
+      }
+    ]
+  },
+  {
     "codigo": "170",
     "codigo_spei": "40170",
     "nombre_corto": "REVOLUT BANK",
