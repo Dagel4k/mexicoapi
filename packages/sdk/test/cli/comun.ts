@@ -1,11 +1,20 @@
 // Pruebas de la CLI que corren igual con la lógica (sobre src) y con el binario construido (dist).
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { lineasTxt, txt } from "../sepomex/ayudas.js";
+
+// Cuántos municipios tiene cada estado en data/: el INEGI agrega municipios y el bot los carga solo.
+const MUNICIPIOS = JSON.parse(
+  await readFile(
+    new URL("../../../../data/inegi-municipios/municipios.json", import.meta.url),
+    "utf8",
+  ),
+) as { cve_ent: string }[];
+const cuantos = (estado: string) => MUNICIPIOS.filter((m) => m.cve_ent === estado).length;
 
 export interface Corrida {
   codigo: number;
@@ -685,21 +694,23 @@ export function probarCli(correr: Correr, version: string): void {
   it("municipios da todos los de un estado con el total, y sale con 1 si la clave no existe", async () => {
     const c = await correr(["municipios", "25"]);
     expect(c.codigo).toBe(0);
-    expect(c.salida).toMatch(/^Sinaloa \(25\): 20 municipios\n25001 {2}Ahome\n/);
+    expect(c.salida).toMatch(
+      new RegExp(`^Sinaloa \\(25\\): ${cuantos("25")} municipios\\n25001 {2}Ahome\\n`),
+    );
     expect(c.salida).toContain("25006  Culiacán\n");
-    expect(c.salida.split("\n").filter((l) => l.startsWith("25"))).toHaveLength(20);
+    expect(c.salida.split("\n").filter((l) => l.startsWith("25"))).toHaveLength(cuantos("25"));
     expect(c.salida).toContain("Origen: datos del paquete, sin red");
     const cdmx = await correr(["municipios", "09"]);
     expect(cdmx.salida).toMatch(/^Ciudad de México \(09\): 16 alcaldías\n/);
     // Sin tope: el estado con más municipios sale completo.
     const oaxaca = await correr(["municipios", "20"]);
-    expect(oaxaca.salida.split("\n").filter((l) => l.startsWith("20"))).toHaveLength(570);
+    expect(oaxaca.salida.split("\n").filter((l) => l.startsWith("20"))).toHaveLength(cuantos("20"));
     const r = json(await correr(["municipios", "25", "--json"])) as {
       data: { cvegeo: string }[];
       meta: { dataset: string };
       avisos: unknown[];
     };
-    expect(r.data).toHaveLength(20);
+    expect(r.data).toHaveLength(cuantos("25"));
     expect(r.meta.dataset).toBe("inegi.municipios");
     expect(r.avisos).toEqual([]);
     const no = await correr(["municipios", "33"]);

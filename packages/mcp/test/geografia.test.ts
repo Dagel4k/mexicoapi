@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { meta } from "mexicoapi/datos";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -8,6 +9,15 @@ import {
   servidor,
   texto,
 } from "./ayudas-herramientas.js";
+
+// Cuántos municipios tiene cada estado en data/: el INEGI agrega municipios y el bot los carga solo.
+const MUNICIPIOS = JSON.parse(
+  await readFile(
+    new URL("../../../data/inegi-municipios/municipios.json", import.meta.url),
+    "utf8",
+  ),
+) as { cve_ent: string }[];
+const cuantos = (estado: string) => MUNICIPIOS.filter((m) => m.cve_ent === estado).length;
 
 const INEGI = {
   nombre: meta.municipios.sources[0]?.name,
@@ -194,8 +204,8 @@ describe("municipios_de_estado", () => {
     const r = await llamar("municipios_de_estado", { cve_ent: "25" });
     const c = contenido(r);
     const datos = c.datos as Array<Record<string, unknown>>;
-    expect(c.total).toBe(20);
-    expect(datos).toHaveLength(20);
+    expect(c.total).toBe(cuantos("25"));
+    expect(datos).toHaveLength(cuantos("25"));
     // Solo la clave y el nombre: cve_ent va en estado y municipio da el registro completo. Así el
     // estado con más municipios cabe en el tope de resultado de los clientes.
     expect(datos[0]).toEqual({ cvegeo: "25001", nombre: "Ahome" });
@@ -217,9 +227,9 @@ describe("municipios_de_estado", () => {
       avisos: [],
     });
     const t = texto(r);
-    expect(t).toContain("Sinaloa (cve_ent 25) tiene 20 municipios:");
+    expect(t).toContain(`Sinaloa (cve_ent 25) tiene ${cuantos("25")} municipios:`);
     expect(t).toContain("- 25001 Ahome");
-    expect(t.split("\n").filter((l) => l.startsWith("- 25"))).toHaveLength(20);
+    expect(t.split("\n").filter((l) => l.startsWith("- 25"))).toHaveLength(cuantos("25"));
     expect(urls).toEqual([]);
   });
 
