@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.2.2 (sin publicar)
+
+- Datos: segundo periodo general de vacaciones del SAT, del 18 de diciembre de 2026 al 4 de enero de 2027 (Quinta Resolución de Modificaciones a la RMF para 2026, DOF del 17 de diciembre). Con `general`, esos días ya no cuentan y la cobertura llega al 4 de enero; antes terminaba el 30 de noviembre.
+- Datos: días de cierre bancario de 2027 (CNBV) y salarios mínimos de 2027.
+- Datos: FIX y UDIS al día.
+
 ## 0.2.1 (2026-11-02)
 
 - Datos: el 2 de noviembre de 2026 es inhábil para el SAT (regla 2.1.6, fracción II, de la Cuarta Resolución de Modificaciones a la RMF para 2026, DOF del 30 de octubre). Con `general` ya no cuenta como día hábil; con `declaraciones_pagos` sigue contando y avisa de la prórroga del art. 12.
