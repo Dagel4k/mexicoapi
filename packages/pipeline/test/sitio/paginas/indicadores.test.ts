@@ -300,19 +300,27 @@ describe("UMA", () => {
       expect(f[i]).toContain(`<time datetime="${u.vigencia_desde}">`);
     }
     // Con separador de miles a la vista, sin él en el valor.
-    expect(f[0]).toContain(">42,794.64</data>");
-    expect(f[0]).toContain('<data value="42794.64">');
+    const de2026 = f[esperado.findIndex((u) => u.anio === 2026)];
+    expect(de2026).toContain(">42,794.64</data>");
+    expect(de2026).toContain('<data value="42794.64">');
   });
 
-  it("dice cuál rige en la fecha de referencia y que en enero sigue la del año anterior", () => {
-    const { html } = dePagina(RUTA_UMA);
-    const referencia = (entrada.fix.registros.at(-1) as TipoCambioFix).fecha_publicacion;
-    const vigente = [...entrada.uma.registros]
-      .reverse()
-      .find((u) => u.vigencia_desde <= referencia);
-    expect(html).toContain(
-      `La UMA vigente el ${fechaEnTexto(referencia)} es la de ${vigente?.anio}`,
-    );
+  it.each([
+    ["2026-10-16", 2026],
+    ["2027-01-08", 2026],
+    ["2026-01-30", 2025],
+  ])("con el último FIX del %s, dice que rige la UMA de %i", (hasta, anio) => {
+    const { html } = dePagina(RUTA_UMA, {
+      ...entrada,
+      fix: {
+        ...entrada.fix,
+        registros: [
+          ...entrada.fix.registros.filter((r) => r.fecha_publicacion < hasta),
+          { fecha_publicacion: hasta, valor: "20.0000" },
+        ],
+      },
+    });
+    expect(html).toContain(`La UMA vigente el ${fechaEnTexto(hasta)} es la de ${anio}`);
     expect(html).toContain("en enero");
     expect(html).toContain("2017");
   });
@@ -324,11 +332,11 @@ describe("UMA", () => {
         ...entrada.fix,
         registros: [
           ...entrada.fix.registros,
-          { fecha_publicacion: "2027-03-01", valor: "20.0000" },
+          { fecha_publicacion: "2099-03-02", valor: "20.0000" },
         ],
       },
     });
-    expect(html).toContain("La UMA de 2027 todavía no se ha cargado");
+    expect(html).toContain("La UMA de 2099 todavía no se ha cargado");
     expect(filas(html, "uma-tabla")).toHaveLength(entrada.uma.registros.length);
   });
 });
@@ -388,11 +396,17 @@ describe("tarifas de ISR", () => {
   it("primero la mensual y luego las anuales, la más reciente antes, con la cita del Anexo 8", () => {
     const { html, pagina } = dePagina(RUTA_ISR);
     const ids = [...html.matchAll(/<caption id="(isr-[^"]+)">/g)].map((m) => m[1]);
-    expect(ids).toEqual(["isr-mensual-2026", "isr-anual-2026", "isr-anual-2025"]);
+    const de = (periodo: string) =>
+      entrada.isr.registros
+        .filter((t) => t.periodo === periodo)
+        .map((t) => t.anio)
+        .sort((a, b) => b - a)
+        .map((anio) => `isr-${periodo}-${anio}`);
+    expect(ids).toEqual([...de("mensual"), ...de("anual")]);
     expect(pagina.citas.flatMap((c) => c.fragmentos)).toEqual(
       entrada.isr.registros.map((t) => t.fuente.fragmento),
     );
     expect(html).toContain("Anexo 8");
-    expect(pagina.consultas).toContain("/v1/isr/tarifa/mensual/2026");
+    expect(pagina.consultas).toContain(`/v1/isr/tarifa/${ids[0]?.slice(4).replace("-", "/")}`);
   });
 });

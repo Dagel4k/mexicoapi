@@ -325,19 +325,26 @@ jobs:
           set -euo pipefail
           resumen="${GITHUB_STEP_SUMMARY:-/dev/null}"
           salida="${RUNNER_TEMP}/dof.json"
-          # Pide al SIDOF solo el índice de hoy y el de ayer, con el cliente del pipeline. Sus
+          # Cada corrida del comando lee un día y el anterior: tres cubren seis. Así una publicación
+          # no se pierde si el SIDOF no respondió ayer; repetirla no abre otro issue. Sus
           # errores pueden traer textos de la respuesta: mientras corre, el runner no interpreta
           # comandos de workflow (líneas que empiezan con ::). Termina en 1 solo por un error propio.
           codigo=0
           pausa="$(openssl rand -hex 16)"
           echo "::stop-commands::${pausa}"
-          node packages/pipeline/dist/bin.js dof --json > "${salida}" || codigo=$?
+          for atras in 4 2 0; do
+            fecha_vigia="$(TZ=America/Mexico_City date -d "${atras} days ago" +%F)"
+            node packages/pipeline/dist/bin.js dof --fecha "${fecha_vigia}" --json \
+              > "${RUNNER_TEMP}/dof-${atras}.json" || codigo=$?
+          done
           echo "::${pausa}::"
           if [ "${codigo}" -ne 0 ]; then
             echo "::error::El vigía del DOF falló; ver el log del paso."
             exit 1
           fi
-          # Un índice que no se pudo leer solo deja un aviso: el del otro día se revisa igual. Las
+          jq -s '{indices: (map(.indices) | add), publicaciones: (map(.publicaciones) | add | unique_by(.codigo))}' \
+            "${RUNNER_TEMP}"/dof-{4,2,0}.json > "${salida}"
+          # Un índice que no se pudo leer solo deja un aviso: los otros días se revisan igual. Las
           # fechas que el SIDOF respondió con otra forma van a avisar-dof, que abre un issue. Una
           # falla de jq dentro de `< <(…)` no detiene el script: la forma se revisa antes.
           if ! jq -e '.indices | type == "array" and length > 0 and all(.[]; (.fecha | type == "string") and (.estado | type == "string"))' "${salida}" > /dev/null; then
@@ -419,7 +426,7 @@ jobs:
           # El SIDOF respondió con otra forma: un issue abierto a la vez, sin comentarios. Si alguien
           # lo cierra y vuelve a pasar, se abre otro.
           if [ -n "${OTRA_FORMA}" ]; then
-            if ! [[ "${OTRA_FORMA}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}( [0-9]{4}-[0-9]{2}-[0-9]{2})?$ ]]; then
+            if ! [[ "${OTRA_FORMA}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}( [0-9]{4}-[0-9]{2}-[0-9]{2}){0,5}$ ]]; then
               echo "::error::Las fechas del aviso de forma del SIDOF no son válidas."
               exit 1
             fi
@@ -452,7 +459,7 @@ jobs:
           fi
 
           patron='^Publicación en el DOF: [0-9]{1,12} \([a-z0-9-]+\)$'
-          patron_archivos='^data/curado/[a-z0-9-]+\.yaml(, data/curado/[a-z0-9-]+\.yaml)*$'
+          patron_archivos='^(data/curado/[a-z0-9-]+\.yaml|packages/core/src/dias-habiles/(lft|cff)\.ts)(, (data/curado/[a-z0-9-]+\.yaml|packages/core/src/dias-habiles/(lft|cff)\.ts))*$'
           while IFS=$'\t' read -r codigo titulo edicion fecha url archivos <&3; do
             if ! [[ "${codigo}" =~ ^[0-9]{1,12}$ ]] || ! [[ "${titulo}" =~ ${patron} ]] \
               || [[ "${titulo}" != "Publicación en el DOF: ${codigo} ("* ]] \
@@ -468,7 +475,7 @@ jobs:
             publicacion="$(jq -r --arg c "${codigo}" 'first(.[] | select(.codigo == $c)) | .publicacion | gsub("[[:cntrl:]\u2028\u2029]+"; " ") | gsub("`+"; "\u0027") | .[0:500]' <<< "${LISTA}")"
             cuerpo="${RUNNER_TEMP}/dof-${codigo}.md"
             {
-              echo "El DOF del ${fecha} (edición ${edicion}) trae una publicación que puede ser una de las capturas pendientes de \`data/curado/\`:"
+              echo "El DOF del ${fecha} (edición ${edicion}) trae una publicación que puede cambiar los datos que se capturan a mano o las reglas que salen de una ley:"
               echo
               echo '```text'
               echo "${publicacion}"
