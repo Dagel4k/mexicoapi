@@ -15,7 +15,8 @@
       "*.ts",
       "!**/dist",
       "!**/fixtures",
-      "!**/coverage"
+      "!**/coverage",
+      "!**/*.md"
     ]
   },
   "formatter": {
@@ -25,6 +26,11 @@
     "lineWidth": 100
   },
   "linter": {
-    "enabled": true
+    "enabled": true,
+    "rules": {
+      "complexity": {
+        "useMathMinMax": "off"
+      }
+    }
   }
 }

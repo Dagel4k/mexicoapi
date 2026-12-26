@@ -1,5 +1,5 @@
 import { URL_API } from "@mexicoapi/core/problemas";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { URL_ARCHIVOS, URL_REPO } from "../../../src/sitio/meta.js";
 import { CSP_404 } from "../../../src/sitio/paginas/encabezados.js";

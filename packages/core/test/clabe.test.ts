@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { type BancoClabe, digitoControlClabe, type Plaza, validarClabe } from "../src/clabe.js";
 import { NOTAS_VALIDACION, normalizar } from "../src/validacion.js";

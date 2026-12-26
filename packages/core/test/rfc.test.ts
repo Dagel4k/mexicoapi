@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { digitoVerificadorRfc, RFC_GENERICOS, validarRfc } from "../src/rfc.js";
 import { NOTAS_VALIDACION } from "../src/validacion.js";
