@@ -427,7 +427,7 @@ function operaciones(): Operacion[] {
       operationId: "listarDiasInhabiles",
       summary: "Lista los días inhábiles de un año",
       description:
-        "Lista los días inhábiles del año, sin los fines de semana, cada uno con su tipo y su fuente. Si la lista solo está completa para algunos tipos de plazo, la respuesta lo dice en advertencias. Es el caso del SAT desde diciembre de 2026 mientras no se publique su segundo periodo de vacaciones: los días del art. 12 del CFF se calculan por regla hasta 2100 y la lista está completa para tipo_plazo=declaraciones_pagos, que no cuenta las vacaciones, pero no para general. Con lft, advertencias dice que la lista no tiene los festivos ni las suspensiones de labores del art. 715. Un año fuera de la cobertura del calendario da 422 calendario-incompleto.",
+        "Lista los días inhábiles del año, sin los fines de semana, cada uno con su tipo y su fuente. Si la lista solo está completa para algunos tipos de plazo, la respuesta lo dice en advertencias. Es el caso del SAT después de sus últimas vacaciones publicadas: los días del art. 12 del CFF se calculan por regla hasta 2100 y la lista está completa para tipo_plazo=declaraciones_pagos, que no cuenta las vacaciones, pero no para general. Con lft, advertencias dice que la lista no tiene los festivos ni las suspensiones de labores del art. 715. Un año fuera de la cobertura del calendario da 422 calendario-incompleto.",
       tag: "Cálculos",
       parametros: [
         autoridad("/v1/dias-inhabiles"),

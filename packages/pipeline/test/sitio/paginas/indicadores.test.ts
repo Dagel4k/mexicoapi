@@ -359,11 +359,11 @@ describe("salario mínimo", () => {
         ...entrada.fix,
         registros: [
           ...entrada.fix.registros,
-          { fecha_publicacion: "2027-03-01", valor: "20.0000" },
+          { fecha_publicacion: "2099-03-02", valor: "20.0000" },
         ],
       },
     });
-    expect(html).toContain("El salario mínimo de 2027 todavía no se ha cargado");
+    expect(html).toContain("El salario mínimo de 2099 todavía no se ha cargado");
   });
 });
 

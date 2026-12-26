@@ -136,7 +136,7 @@ const sat = calendarioCurado("sat");
 sat.plazos.get("general")?.cobertura; // { desde: "2026-01-01", hasta: "..." }
 ```
 
-`calendarioCurado(autoridad).plazos` es un `ReadonlyMap`: cada plazo trae su `cobertura`, su `calendario` y, si aplica, un `respaldo`. Fuera de la cobertura, `sumarDiasHabiles` lanza `CalendarioIncompletoError`. Con `permitirIncompleto: true` calcula de todos modos, como la API: en el SAT con `general`, después de las vacaciones publicadas sigue con el `respaldo` del plazo (desde 0.2.0), que descuenta los días del art. 12, y avisa que pueden faltar vacaciones (del 23 de diciembre de 2026, 2 días hábiles dan el 28, no el 25). Más allá de lo que se sabe solo descuenta fines de semana y lo dice en `advertencias`, con lo que puede faltar (en el SAT, los días del art. 12 y las vacaciones; en la CNBV, los cierres bancarios).
+`calendarioCurado(autoridad).plazos` es un `ReadonlyMap`: cada plazo trae su `cobertura`, su `calendario` y, si aplica, un `respaldo`. Fuera de la cobertura, `sumarDiasHabiles` lanza `CalendarioIncompletoError`. Con `permitirIncompleto: true` calcula de todos modos, como la API: en el SAT con `general`, después de las vacaciones publicadas sigue con el `respaldo` del plazo (desde 0.2.0), que descuenta los días del art. 12, y avisa que pueden faltar vacaciones (del 29 de enero de 2027, 1 día hábil da el 2 de febrero, no el 1). Más allá de lo que se sabe solo descuenta fines de semana y lo dice en `advertencias`, con lo que puede faltar (en el SAT, los días del art. 12 y las vacaciones; en la CNBV, los cierres bancarios).
 
 El cliente (`crearCliente`, también sin red) da las mismas advertencias que la API, además de las del calendario: con `declaraciones_pagos`, la de la prórroga del quinto párrafo del artículo 12 si el resultado cae en viernes, en vacaciones del SAT o en un día de cierre bancario, que `resultado` no aplica, y (desde 0.2.0) otra si cae fuera de las vacaciones publicadas del SAT (después de la última o antes de la primera): ese día podría ser de vacaciones. Para plazos del SAT de declaraciones y pagos, usa el cliente.
 
@@ -318,7 +318,7 @@ npx mexicoapi clabe 002010077777777771
 npx mexicoapi rfc XAXX010101000 --json
 npx mexicoapi dias-habiles --autoridad lft --desde 2026-03-16 --dias 5
 npx mexicoapi dias-habiles --autoridad sat --tipo-plazo general --desde 2026-07-17 --dias 3
-npx mexicoapi dias-habiles --autoridad cnbv --desde 2026-12-28 --dias 5 --permitir-incompleto
+npx mexicoapi dias-habiles --autoridad cnbv --desde 2027-12-28 --dias 5 --permitir-incompleto
 npx mexicoapi municipio culiacan
 npx mexicoapi municipios 25                 # desde 0.2.0
 npx mexicoapi banco 002

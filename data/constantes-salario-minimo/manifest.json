@@ -1,11 +1,11 @@
 {
   "dataset": "constantes.salario-minimo",
   "schema_version": 1,
-  "as_of": "2025-12-09",
-  "fetched_at": "2025-12-09T00:00:00Z",
+  "as_of": "2026-12-21",
+  "fetched_at": "2026-12-21T00:00:00Z",
   "data_file": "salario-minimo.json",
-  "data_sha256": "0a10359fe311a66a0dcbc0af25997fd7197b7c3cccf1d6355178a56efc9b9f1e",
-  "records": 16,
+  "data_sha256": "16ef32d6f08a6262deda143ba20930eeb00cc7cfeeab580f2af6657549df3375",
+  "records": 18,
   "sources": [
     {
       "name": "CONASAMI. Resolución que fija los salarios mínimos a partir del 1 de enero de 2019",
@@ -77,6 +77,15 @@
       "license_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
       "citation": "CONASAMI. Resolución que fija los salarios mínimos a partir del 1 de enero de 2026. Diario Oficial de la Federación, 09/12/2025. https://dof.gob.mx/nota_detalle.php?codigo=5775534&fecha=09/12/2025",
       "published_at": "2025-12-09",
+      "raw": []
+    },
+    {
+      "name": "CONASAMI. Resolución que fija los salarios mínimos a partir del 1 de enero de 2027",
+      "url": "https://dof.gob.mx/nota_detalle.php?codigo=5808309&fecha=21/12/2026",
+      "license": "Texto oficial publicado en el DOF; no es objeto de derecho de autor (LFDA art. 14, fracción VIII)",
+      "license_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+      "citation": "CONASAMI. Resolución que fija los salarios mínimos a partir del 1 de enero de 2027. Diario Oficial de la Federación, 21/12/2026. https://dof.gob.mx/nota_detalle.php?codigo=5808309&fecha=21/12/2026",
+      "published_at": "2026-12-21",
       "raw": []
     }
   ]

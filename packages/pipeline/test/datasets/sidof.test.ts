@@ -1241,7 +1241,7 @@ describe("revisar", () => {
       let fuera = sumarDias(HASTA_CNBV, 1);
       while (diaDeLaSemana(fuera) === 0 || diaDeLaSemana(fuera) === 6) fuera = sumarDias(fuera, 1);
       const fin = [fix(HASTA_CNBV, "18.4250")];
-      expect(await revisarFix(fin, [...fin, fix(fuera, "18.4300")])).toEqual(sinMotivos);
+      expect(await revisarFix(fin, [...fin, fix(fuera, "18.4300")], fuera)).toEqual(sinMotivos);
     });
 
     it("un feriado en sábado da solo el motivo de fin de semana; una UDI, ninguno", async () => {

@@ -86,10 +86,10 @@ Los calendarios (`dias-inhabiles-cnbv.yaml` y `dias-inhabiles-sat.yaml`) declara
 ```yaml
 # dias-inhabiles-cnbv.yaml
 cobertura:
-  descanso: { desde: 2025-01-01, hasta: 2026-12-31 }
+  descanso: { desde: 2025-01-01, hasta: 2027-12-31 }
 # dias-inhabiles-sat.yaml: solo las vacaciones; la de descanso es la de la regla del artículo 12
 cobertura:
-  vacaciones: { desde: 2026-01-01, hasta: 2026-11-30 }
+  vacaciones: { desde: 2026-01-01, hasta: 2027-01-04 }
 ```
 
 La API no puede saber si un día fuera de ese rango es inhábil, así que responde 422 `calendario-incompleto`. Por eso la cobertura se extiende solo cuando la publicación está completa para ese tramo: nada la revisa contra el DOF. Si se declara hasta el 31 de diciembre y falta un día, la API contará ese día como hábil sin avisar.
@@ -99,7 +99,7 @@ Para el SAT, cada tipo de plazo calcula su propia cobertura a partir de los tipo
 - `declaraciones_pagos` solo cuenta `descanso` (las vacaciones son hábiles en esos plazos), así que llega hasta donde llega la regla del artículo 12: el 31 de diciembre de 2100.
 - `general` cuenta `descanso` y `vacaciones`, así que llega hasta donde coinciden ambas coberturas (la intersección).
 
-Es lo que pasa hoy: `vacaciones` llega al 30 de noviembre de 2026, y por eso `general` termina ahí. Ver la [documentación de la API](../api/README.md#cobertura-de-la-cnbv-y-el-sat).
+Es lo que pasa hoy: `vacaciones` llega al 4 de enero de 2027, y por eso `general` termina ahí. Ver la [documentación de la API](../api/README.md#cobertura-de-la-cnbv-y-el-sat).
 
 Cada día tiene que caer en la cobertura de su tipo y, además, en la de algún tipo de plazo. En el SAT, la más amplia es la de `declaraciones_pagos`, es decir, la de la regla: unas vacaciones antes de 2026 (por ejemplo, la cola de 2025 de un segundo periodo) no caben en ningún plazo y el YAML falla, aunque estén dentro de la cobertura de `vacaciones`. El YAML del SAT tampoco puede traer días de `descanso`, ni la cobertura de `descanso`, ni unas vacaciones en un día del artículo 12: los da la regla.
 
@@ -147,31 +147,21 @@ excepciones_cuota_fija:
 
 ## Pendientes
 
-### Segundo periodo de vacaciones del SAT de 2026
+### Días inhábiles del SAT de 2027
 
-El SAT suele fijar el segundo periodo general de vacaciones de diciembre en una resolución de modificaciones a la RMF, o en la RMF del año siguiente. Cuando se publique:
+La RMF para 2027, con su regla 2.1.6, se publica a fines de diciembre de 2026. Cuando salga:
 
-1. Agregar la fuente en `data/curado/dias-inhabiles-sat.yaml`, con el `fragmento` de la regla 2.1.6 donde aparece el periodo.
-2. Agregar un registro `tipo: vacaciones` por cada día del periodo, incluidos sábados y domingos, con `fuente` apuntando a esa fuente. Un día del artículo 12 (el 25 de diciembre, el 1 de enero) no se captura: ya es de descanso por la regla, y `verificar` falla si se repite como vacaciones.
-3. Extender `cobertura.vacaciones.hasta` al 2026-12-31. Con eso, la advertencia de `dias-inhabiles` para 2026 desaparece y `general` llega al 31 de diciembre.
-4. Quitar del encabezado del YAML el párrafo que dice que el periodo no se ha publicado.
-5. Seguir los pasos 6 a 9.
+1. Agregar la fuente en `data/curado/dias-inhabiles-sat.yaml`, con el `fragmento` de la regla 2.1.6. Una por fracción si cada una da días distintos.
+2. Agregar un registro `tipo: vacaciones` por cada día, incluidos los sábados y domingos de un periodo. Un día del artículo 12 no se captura: ya es de descanso por la regla, y `verificar` falla si se repite como vacaciones.
+3. Extender `cobertura.vacaciones.hasta` hasta donde la lista queda completa. Si falta un periodo del año, la cobertura termina antes de él, y `general` también; `declaraciones_pagos` ya llega a 2100.
+4. Actualizar el encabezado del YAML y seguir los pasos 6 a 9.
 
-Si el periodo cruza al 2027 (por ejemplo, hasta el 4 de enero), se extiende la cobertura de `vacaciones` hasta ese día. Los días del artículo 12 de 2027 ya los da la regla, y `curar` agrega a la lista los de 2027 porque el YAML ya cubre parte de ese año.
-
-### Calendarios de 2027
-
-Las disposiciones de la CNBV para 2027 se publican en el DOF en diciembre de 2026, y la RMF 2027 con su regla 2.1.6 se publica a fines de diciembre. Para cada una:
-
-1. Agregar una fuente por publicación. En el calendario de la CNBV, la del artículo 1 de las disposiciones; en el del SAT, la regla 2.1.6 de la RMF 2027.
-2. Agregar los días de 2027: los de las disposiciones en la CNBV; las vacaciones o días inhábiles de la regla 2.1.6 en el SAT. Los del artículo 12 del CFF no se capturan: los da la regla del núcleo. Los días de regla de la CNBV llevan en `motivo` la regla ("Tercer lunes de noviembre, en conmemoración del 20 de noviembre") para que la verificación recalcule la fecha.
-3. Extender la `cobertura` al 2027-12-31 para los tipos que queden completos. En el SAT, `vacaciones` queda en el último día de periodo publicado, y entonces `general` termina ahí hasta que se publique el resto; `declaraciones_pagos` ya llega a 2100.
-4. Seguir los pasos 6 a 9.
+El primer periodo (julio) y el segundo (diciembre) suelen publicarse después, en resoluciones de modificaciones. La cola de 2026 (del 2 al 4 de enero de 2027) ya está capturada: si la RMF para 2027 la repite, no se agrega otra vez.
 
 Si se reforma el artículo 12 del CFF (o se publica un decreto o una regla que declare inhábil la transmisión del Poder Ejecutivo de 2030), se cambian la regla del núcleo (`packages/core/src/dias-habiles/cff.ts`), su fecha de vigencia y sus pruebas.
 
-Los calendarios de 2025 y 2026 no se borran: la cobertura es un rango continuo y los plazos que empiezan en un año pueden terminar en el siguiente.
+Los calendarios de años anteriores no se borran: la cobertura es un rango continuo y los plazos que empiezan en un año pueden terminar en el siguiente.
 
 ### Constantes de 2027
 
-La UMA de 2027 se publica en enero de 2027 (`constantes-uma.yaml`: fuente `uma-2027` y un registro con vigencia al 2027-02-01). El salario mínimo y el Anexo 8 de la RMF se publican en diciembre (`constantes-salario-minimo.yaml` e `isr-tarifas.yaml`). En la tarifa de ISR, las tasas no cambian: solo se actualizan los montos.
+La UMA de 2027 se publica en enero de 2027 (`constantes-uma.yaml`: fuente `uma-2027` y un registro con vigencia al 2027-02-01). El Anexo 8 de la RMF para 2027 sale a fines de diciembre (`isr-tarifas.yaml`). En la tarifa de ISR, las tasas no cambian: solo se actualizan los montos.
