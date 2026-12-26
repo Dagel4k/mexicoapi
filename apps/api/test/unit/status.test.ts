@@ -253,6 +253,48 @@ describe("GET /v1/status", () => {
     });
   });
 
+  describe("una serie con el último dato viejo", () => {
+    const serie = (id: string, hasta: string) => ({
+      datasets: {
+        [id]: {
+          meta: meta(id, "2026-12-10"),
+          records: 1,
+          data_sha256: "d".repeat(64),
+          frescura_horas: 72,
+          cobertura: { desde: "2020-01-02", hasta },
+        },
+      },
+    });
+    const estadoEl = async (id: string, hasta: string, ahora: string) => {
+      reiniciarCargas();
+      reiniciarMemoriaStatus();
+      const fecha = new Date(ahora);
+      const kv = crearKv({ [`estado:${id}`]: corrida(hace(HORA, fecha), hace(HORA, fecha)) });
+      const { respuesta } = await pedir({
+        kv: kv.binding,
+        ahora: fecha,
+        interna: serie(id, hasta),
+      });
+      return (await estados(respuesta))[id]?.status;
+    };
+
+    it.each([
+      // El caso real: el bot corría cada día y el FIX se quedó 15 días atrás.
+      ["tipo-cambio.fix", "2026-12-10", "2026-12-25T18:00:00Z", "stale"],
+      ["tipo-cambio.fix", "2026-12-10", "2026-12-17T18:00:00Z", "ok"],
+      ["tipo-cambio.fix", "2026-12-10", "2026-12-18T18:00:00Z", "stale"],
+      // El día es el de la Ciudad de México: a las 05:00 UTC del 18 todavía es 17.
+      ["tipo-cambio.fix", "2026-12-10", "2026-12-18T05:00:00Z", "ok"],
+      // Semana Santa de 2027: del miércoles 24 al lunes 29 de marzo.
+      ["tipo-cambio.fix", "2027-03-24", "2027-03-29T18:00:00Z", "ok"],
+      ["udis", "2027-01-10", "2026-12-25T18:00:00Z", "ok"],
+      ["udis", "2026-12-25", "2026-12-26T18:00:00Z", "ok"],
+      ["udis", "2026-12-25", "2026-12-27T18:00:00Z", "stale"],
+    ])("%s hasta el %s, visto a las %s: %s", async (id, hasta, ahora, esperado) => {
+      expect(await estadoEl(id, hasta, ahora)).toBe(esperado);
+    });
+  });
+
   it("sin last_success es stale y conserva last_attempt", async () => {
     const valor = corrida(null);
     const { respuesta } = await pedir({ kv: crearKv({ "estado:bancos": valor }).binding });

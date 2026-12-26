@@ -257,7 +257,11 @@ export const esquemaEstadoDataset = z.object({
     .describe(
       "Solo en las series (tipo-cambio.fix y udis): primera y última fecha de la serie publicada.",
     ),
-  status: z.enum(["ok", "stale", "unknown"]).describe("Estado de frescura del dataset."),
+  status: z
+    .enum(["ok", "stale", "unknown"])
+    .describe(
+      "Estado de frescura del dataset: stale si el bot no lo ha revisado a tiempo o si el último dato de una serie ya es viejo.",
+    ),
   last_attempt: instante.nullable().describe("Último intento de actualización."),
   last_success: instante.nullable().describe("Última actualización exitosa."),
   frescura_horas: z.number().int().describe("Horas que puede pasar sin actualizarse."),

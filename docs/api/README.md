@@ -987,7 +987,7 @@ La respuesta trae un elemento por dataset (`bancos`, `inegi.estados`, `inegi.mun
 | --- | --- |
 | `as_of`, `records`, `data_sha256` | Los del dataset publicado. `as_of` es la fecha de la última corrida del pipeline que cambió el dataset |
 | `cobertura` | Solo en las series (`tipo-cambio.fix` y `udis`): `desde` y `hasta`, la primera y la última fecha de la serie publicada. En las UDIS, `hasta` va por delante de la fecha de hoy porque se publican por adelantado |
-| `status` | `ok`; `stale` si el último éxito pasó de `frescura_horas` o si hay corridas pero ninguna exitosa (`last_success` es `null`); `unknown` si no hay registro de corridas |
+| `status` | `ok`; `stale` si el último éxito pasó de `frescura_horas`, si hay corridas pero ninguna exitosa (`last_success` es `null`) o si el último dato de una serie es viejo aunque el bot siga revisando: `cobertura.hasta` quedó más de 7 días atrás en `tipo-cambio.fix` o más de uno en `udis` (días de la Ciudad de México); `unknown` si no hay registro de corridas |
 | `last_attempt`, `last_success` | Instantes UTC de la última corrida y del último éxito; `null` si no hay registro |
 | `frescura_horas` | Horas que pueden pasar desde el último éxito antes de considerar el dataset desactualizado: 72 en `bancos`, `tipo-cambio.fix` y `udis`, que el bot revisa cada día, y 216 en `inegi.estados` e `inegi.municipios`, que revisa cada lunes |
 

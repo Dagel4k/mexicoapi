@@ -110,8 +110,8 @@ jobs:
           fi
 
           fallos=0
-          # Un dataset por línea: nombre, estado, as_of, last_success, frescura_horas.
-          while IFS=$'\t' read -r dataset status as_of ultimo horas <&3; do
+          # Un dataset por línea: nombre, estado, as_of, last_success, frescura_horas, último dato.
+          while IFS=$'\t' read -r dataset status as_of ultimo horas hasta <&3; do
             if ! [[ "${dataset}" =~ ^[A-Za-z0-9._-]+$ ]]; then
               echo "::warning::Nombre de dataset no válido, se omite: ${dataset}"
               continue
@@ -137,7 +137,8 @@ jobs:
                   echo
                   echo "- Datos al: ${as_of}"
                   echo "- Último éxito: ${ultimo}"
-                  echo "- Horas sin actualizar: ${horas}"
+                  echo "- Plazo en horas entre revisiones: ${horas}"
+                  echo "- Último dato de la serie: ${hasta}"
                   echo
                   echo "Corrida: ${url_corrida}"
                 } > "${cuerpo}"
@@ -145,7 +146,7 @@ jobs:
                   || { echo "::warning::No se pudo abrir el issue de ${dataset}."; fallos=$((fallos + 1)); }
                 ;;
             esac
-          done 3< <(jq -r '.data[] | [.dataset, .status, (.as_of // "desconocido"), (.last_success // "nunca"), (.frescura_horas // "desconocido")] | map(tostring) | @tsv' "${estado}")
+          done 3< <(jq -r '.data[] | [.dataset, .status, (.as_of // "desconocido"), (.last_success // "nunca"), (.frescura_horas // "desconocido"), (.cobertura.hasta // "no es una serie")] | map(tostring) | @tsv' "${estado}")
 
           if [ "${fallos}" -gt 0 ]; then
             echo "::error::No se pudo gestionar el issue de ${fallos} dataset(s)."
