@@ -41,6 +41,10 @@ export interface CapturaPendiente {
   texto: string;
   /** Si es true, no cuenta una nota cuyo título empieza con "Anexo": son notas de anexos, no la resolución. */
   sinAnexos?: true;
+  /** Si es true, solo cuenta un título que empieza con "Decreto": lo que reforma la ley. */
+  soloDecretos?: true;
+  /** Reemplaza la búsqueda de `texto` cuando el título se escribe de varias formas. Va contra el título normalizado. */
+  patron?: RegExp;
   archivos: readonly string[];
 }
 
@@ -65,7 +69,33 @@ export const CAPTURAS_PENDIENTES: readonly CapturaPendiente[] = [
     archivos: [yaml(curadoSalarioMinimo)],
   },
   { clave: "uma", texto: "Unidad de Medida y Actualización", archivos: [yaml(curadoUma)] },
-  { clave: "anexo-8", texto: "Anexo 8", archivos: [yaml(curadoTarifasIsr)] },
+  {
+    clave: "anexo-8",
+    texto: "Anexo 8",
+    // También "Anexos 1, 5, 8 y 19": una sola nota puede traer varios.
+    patron: /(?<![\p{L}\p{N}])anexos? (?:[\p{N}\p{L}-]{1,5}(?:, | y |, y ))*8(?![\p{L}\p{N}-])/u,
+    archivos: [yaml(curadoTarifasIsr)],
+  },
+  // Las leyes de las que el núcleo calcula los días de descanso (art. 74 de la LFT y art. 12 del
+  // CFF) y la que fija las tarifas (arts. 96 y 152 de la LISR).
+  {
+    clave: "reforma-lft",
+    texto: "Ley Federal del Trabajo",
+    soloDecretos: true,
+    archivos: ["packages/core/src/dias-habiles/lft.ts"],
+  },
+  {
+    clave: "reforma-cff",
+    texto: "Código Fiscal de la Federación",
+    soloDecretos: true,
+    archivos: ["packages/core/src/dias-habiles/cff.ts"],
+  },
+  {
+    clave: "reforma-lisr",
+    texto: "Ley del Impuesto sobre la Renta",
+    soloDecretos: true,
+    archivos: [yaml(curadoTarifasIsr)],
+  },
 ];
 
 const EDICIONES = [
@@ -143,10 +173,12 @@ const normalizar = (texto: string): string =>
 const BUSQUEDAS = CAPTURAS_PENDIENTES.map((c) => ({
   captura: c,
   // Palabras completas: el Anexo 80 no es el Anexo 8.
-  patron: new RegExp(
-    `(?<![\\p{L}\\p{N}])${normalizar(c.texto).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`,
-    "u",
-  ),
+  patron:
+    c.patron ??
+    new RegExp(
+      `(?<![\\p{L}\\p{N}])${normalizar(c.texto).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`,
+      "u",
+    ),
 }));
 
 const TOPE_PUBLICACION = 500;
@@ -177,7 +209,7 @@ export interface PublicacionPorCapturar {
   url: string;
   /** Claves de las capturas pendientes con que coincide, en el orden de CAPTURAS_PENDIENTES. */
   capturas: string[];
-  /** Los YAML de data/curado/ donde puede ir la captura. */
+  /** Los archivos donde puede ir la captura: YAML de data/curado/ o, en una ley, su regla del núcleo. */
   archivos: string[];
 }
 
@@ -189,8 +221,12 @@ export function publicacionesPorCapturar(
   return notas.flatMap((n) => {
     const titulo = normalizar(n.titulo);
     const esAnexo = titulo.startsWith("anexo");
+    const esDecreto = titulo.startsWith("decreto");
     const capturas = BUSQUEDAS.filter(
-      (b) => !(b.captura.sinAnexos && esAnexo) && b.patron.test(titulo),
+      (b) =>
+        !(b.captura.sinAnexos && esAnexo) &&
+        !(b.captura.soloDecretos && !esDecreto) &&
+        b.patron.test(titulo),
     ).map((b) => b.captura);
     const [primera] = capturas;
     if (primera === undefined) return [];

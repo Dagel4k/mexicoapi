@@ -424,8 +424,14 @@ describe("con los datos reales del repositorio", () => {
       // La portada las enlaza desde la tabla de datos y desde "Consultar los datos".
       expect(portada.split(`href="${ruta}"`).length - 1, ruta).toBeGreaterThanOrEqual(2);
     }
+    // El último año con archivo de cada serie: cambia con la primera publicación del año.
+    const ultimoAnio = async (serie: string) =>
+      (await readdir(join(salida, "v1/_internos", serie)))
+        .filter((n) => /^\d{4}\.json$/.test(n))
+        .sort()
+        .at(-1) as string;
     // FIX: el último valor del último año, el de `/v1/tipo-cambio/fix/ultimo`.
-    const fixes = (await leerJson(join(salida, "v1/_internos/fix/2026.json"))) as {
+    const fixes = (await leerJson(join(salida, "v1/_internos/fix", await ultimoAnio("fix")))) as {
       datos: { fecha_publicacion: string; valor: string }[];
     };
     const ultimo = fixes.datos.at(-1) as { fecha_publicacion: string; valor: string };
@@ -433,14 +439,14 @@ describe("con los datos reales del repositorio", () => {
     expect(htmlFix).toContain(`<data value="${ultimo.valor}">${ultimo.valor}</data>`);
     expect(htmlFix).toContain(`<time datetime="${ultimo.fecha_publicacion}">`);
     // UDIS: el último valor cargado.
-    const udis = (await leerJson(join(salida, "v1/_internos/udis/2026.json"))) as {
+    const udis = (await leerJson(join(salida, "v1/_internos/udis", await ultimoAnio("udis")))) as {
       datos: { fecha: string; valor: string }[];
     };
     const udi = udis.datos.at(-1) as { fecha: string; valor: string };
     const htmlUdis = await pagina("/udis/");
     expect(htmlUdis).toContain(`<tr data-fecha="${udi.fecha}">`);
     expect(htmlUdis).toContain(`<data value="${udi.valor}">${udi.valor}</data>`);
-    // UMA, salario mínimo e ISR del año del FIX.
+    // UMA, salario mínimo e ISR de 2026, que siguen en las tablas al cargar los años siguientes.
     const uma = await leer<Record<"diaria" | "mensual" | "anual", string>>(
       "v1/constantes/uma/2026.json",
     );

@@ -175,7 +175,7 @@ describe("publicacionesPorCapturar", () => {
     const titulos: [string, string[]][] = [
       [
         "Resolución Miscelánea Fiscal para 2027 y sus anexos 1, 1-A, 3, 7, 8, 11, 14, 15, 16, 16-A, 17, 23, 26, 27, 30, 31 y 32.",
-        ["rmf"],
+        ["rmf", "anexo-8"],
       ],
       [
         "Disposiciones de carácter general que señalan los días del año 2027 en que las entidades financieras sujetas a la supervisión de la Comisión Nacional Bancaria y de Valores, deberán cerrar sus puertas y suspender operaciones.",
@@ -187,6 +187,19 @@ describe("publicacionesPorCapturar", () => {
       ],
       ["Unidad de medida y actualización.", ["uma"]],
       ["Anexo 8 de la Resolución Miscelánea Fiscal para 2027.", ["anexo-8"]],
+      ["Anexos 1, 1-A, 5, 8 y 19 de la Resolución Miscelánea Fiscal para 2027.", ["anexo-8"]],
+      [
+        "Decreto por el que se reforman los artículos 59 y 74 de la Ley Federal del Trabajo.",
+        ["reforma-lft"],
+      ],
+      [
+        "Decreto por el que se reforman diversas disposiciones del Código Fiscal de la Federación.",
+        ["reforma-cff"],
+      ],
+      [
+        "Decreto por el que se reforman, adicionan y derogan diversas disposiciones de la Ley del Impuesto sobre la Renta y se expiden disposiciones de vigencia transitoria.",
+        ["reforma-lisr"],
+      ],
     ];
     for (const [titulo, claves] of titulos) {
       const [p] = publicacionesPorCapturar(notas(titulo), FECHA);
@@ -217,6 +230,20 @@ describe("publicacionesPorCapturar", () => {
       FECHA,
     );
     expect(lista.map((p) => p.capturas)).toEqual([["anexo-8"]]);
+  });
+
+  it("de una ley solo avisa un decreto, y de los anexos solo si está el 8", () => {
+    const lista = publicacionesPorCapturar(
+      notas(
+        // Sale cada quincena: no reforma nada.
+        "Oficio 500-05-00-00-00-2026-24526 mediante el cual se comunica listado global definitivo en términos del artículo 69-B, párrafo cuarto del Código Fiscal de la Federación.",
+        "Acuerdo por el que se dan a conocer criterios de la Ley Federal del Trabajo.",
+        "Anexos 1, 2, 7, 11, 14, 15 y 29 de la Cuarta Resolución de Modificaciones a la Resolución Miscelánea Fiscal para 2026.",
+        "Anexos 7 y 8-A de la Resolución Miscelánea Fiscal para 2027.",
+      ),
+      FECHA,
+    );
+    expect(lista).toEqual([]);
   });
 
   it("del salario mínimo solo avisa la resolución que lo fija", () => {

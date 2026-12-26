@@ -296,10 +296,14 @@ describe("vigía del DOF en frescura.yml", () => {
     const buscar = job.steps.find((p) => p.id === "buscar");
     expect(buscar?.env).toBeUndefined();
     const run = buscar?.run ?? "";
-    // Sin --fecha: el comando toma la de la Ciudad de México.
+    // Seis días, de dos en dos, con fechas de la Ciudad de México: un índice que el SIDOF no
+    // respondió ayer se vuelve a pedir hoy.
+    expect(run).toContain("for atras in 4 2 0; do");
+    expect(run).toContain(`TZ=America/Mexico_City date -d "\${atras} days ago" +%F`);
     const comando = run.indexOf(
-      `node packages/pipeline/dist/bin.js dof --json > "\${salida}" || codigo=$?`,
+      `node packages/pipeline/dist/bin.js dof --fecha "\${fecha_vigia}" --json`,
     );
+    expect(run).toContain("unique_by(.codigo)");
     expect(comando).toBeGreaterThan(-1);
     // Mientras corre el CLI, que puede imprimir textos del SIDOF en sus errores, el runner no
     // interpreta comandos de workflow.
@@ -360,7 +364,7 @@ describe("vigía del DOF en frescura.yml", () => {
     expect(run).toContain('titulo_forma="Vigía del DOF: el SIDOF respondió con otra forma"');
     expect(run).toContain(`if ! numero="$(buscar_abierto "\${titulo_forma}")"; then`);
     expect(run).toContain(
-      `if ! [[ "\${OTRA_FORMA}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}( [0-9]{4}-[0-9]{2}-[0-9]{2})?$ ]]; then`,
+      `if ! [[ "\${OTRA_FORMA}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}( [0-9]{4}-[0-9]{2}-[0-9]{2}){0,5}$ ]]; then`,
     );
     // La forma de la lista se revisa antes del bucle, y cada publicación dentro de él.
     const guardia = run.indexOf('jq -e \'type == "array"');
@@ -392,7 +396,7 @@ describe("vigía del DOF en frescura.yml", () => {
         ...notas,
         ...CAPTURAS_PENDIENTES.map((c, i) => ({
           codigo: String(i + 1),
-          titulo: c.texto,
+          titulo: c.soloDecretos ? `Decreto que reforma la ${c.texto}` : c.texto,
           edicion: "matutina" as const,
         })),
       ],
