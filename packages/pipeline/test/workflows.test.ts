@@ -845,3 +845,17 @@ describe("aviso a IndexNow en despliegue.yml", () => {
     expect(run).not.toContain("URL_STAGING");
   });
 });
+
+describe("aviso de vulnerabilidades en seguridad.yml", () => {
+  it("abre un solo issue si osv-scanner falla en main y lo cierra cuando pasa", async () => {
+    const job = (await workflow("seguridad.yml")).jobs.avisar;
+    expect(job?.needs).toBe("osv-scanner");
+    expect(job?.permissions).toEqual({ issues: "write" });
+    // Sin always(), una falla de osv-scanner saltaría el job que la avisa.
+    expect(job?.if).toMatch(/^always\(\) && github\.event_name != 'pull_request'/);
+    expect(job?.if).toContain("github.ref == 'refs/heads/main'");
+    const run = job?.steps[0]?.run ?? "";
+    expect(run.indexOf("gh issue list")).toBeLessThan(run.indexOf("gh issue create"));
+    expect(run).toContain(`gh issue close "\${numero}"`);
+  });
+});

@@ -25,7 +25,7 @@ Un dato oficial equivocado (un día feriado, una tasa, un valor de la UMA) no es
 El workflow `seguridad.yml` corre en cada pull request, en cada push a `main` y una vez por semana:
 
 - CodeQL analiza el código TypeScript con las consultas `security-extended`.
-- osv-scanner revisa `pnpm-lock.yaml` y falla si hay vulnerabilidades conocidas. Las excepciones, si las hay, se justifican en `osv-scanner.toml`.
+- osv-scanner revisa `pnpm-lock.yaml` y falla si hay vulnerabilidades conocidas. Las excepciones, si las hay, se justifican en `osv-scanner.toml`. Si falla en `main`, abre un issue.
 - OpenSSF Scorecard evalúa las prácticas del repositorio (solo en `main` y en la corrida semanal) y publica el resultado.
 
 Los hallazgos de CodeQL, osv-scanner y Scorecard aparecen en la pestaña Security, sección Code scanning. Además, CI revisa los workflows con actionlint y busca secretos con gitleaks.
