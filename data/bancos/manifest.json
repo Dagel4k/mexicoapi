@@ -1,10 +1,10 @@
 {
   "dataset": "bancos",
   "schema_version": 1,
-  "as_of": "2026-12-25",
-  "fetched_at": "2026-12-26T02:34:30.478Z",
+  "as_of": "2026-12-29",
+  "fetched_at": "2026-12-29T20:57:49.075Z",
   "data_file": "bancos.json",
-  "data_sha256": "8ee731e40b91037112a46e0793cc1b47c494352ab971524da0c13b095bd92a9a",
+  "data_sha256": "8a2d4ee865914bbb2f702c12e97ec001e356d11e1d0a71d42535f3d477523473",
   "records": 151,
   "sources": [
     {
@@ -17,7 +17,7 @@
       "raw": [
         {
           "file": "raw/cep-instituciones.json",
-          "url": "https://www.banxico.org.mx/cep/instituciones.do?fecha=25-12-2026",
+          "url": "https://www.banxico.org.mx/cep/instituciones.do?fecha=29-12-2026",
           "sha256": "82e37bd1077e643e2cb9404e6f6a33e52531c6ec237d0cbaea041b82c268243e"
         },
         {
@@ -33,12 +33,12 @@
       "license": "Banco de México: autorización general de reproducción con cita de la fuente",
       "license_url": "https://www.banxico.org.mx/footer-es/salvedad-politicas-uso-banco-.html",
       "citation": "Banco de México. Participantes directos en el SPEI. https://www.banxico.org.mx/servicios/d/{C24C7DBC-9ABF-6F41-DA38-561CEB1401B3}.pdf",
-      "published_at": "2026-09-23",
+      "published_at": "2026-12-28",
       "raw": [
         {
           "file": "raw/participantes-spei.pdf",
           "url": "https://www.banxico.org.mx/servicios/d/{C24C7DBC-9ABF-6F41-DA38-561CEB1401B3}.pdf",
-          "sha256": "8107c2178371a75ce4fb8e2a5c3d2e70e319a043f81fbe444e4c215e43b30e83"
+          "sha256": "0a97a30820eea2b672bd9feb5c1fc519bb8d94644a6b47fc54105454fd51bdce"
         }
       ]
     }

@@ -1326,10 +1326,10 @@
     "codigo": "169",
     "codigo_spei": "40169",
     "nombre_corto": "OPENBANK",
-    "razon_social": null,
-    "sector": null,
+    "razon_social": "Openbank México, S.A., Institución de Banca Múltiple, Grupo Financiero Santander México",
+    "sector": "BANCA MÚLTIPLE",
     "tipo": "banca_multiple",
-    "participacion": "no_confirmada",
+    "participacion": "directa",
     "activo": true,
     "baja_detectada": null,
     "historial": [
